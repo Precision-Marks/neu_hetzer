@@ -25,6 +25,7 @@ if (touch) {
   document.documentElement.classList.add('touch');
   renderer.maxDpr = 2; // phones are often 3x; the glow pass costs too much there
   const controls = new TouchControls(input);
+  controls.onScreenTap = (x, y) => tapScreen(x, y);
   renderer.fitArea = () => controls.screenArea();
   controls.onResize = () => renderer.resize();
   renderer.resize();
@@ -34,6 +35,16 @@ if (touch) {
   });
   enterFullscreenOnTouch();
 }
+
+// Clicks on the game screen (HUD controls). On touch screens the controls' overlay
+// receives the fingers and passes them on (onScreenTap above).
+function tapScreen(clientX: number, clientY: number): boolean {
+  const p = renderer.toLogical(clientX, clientY);
+  return scene.tap?.(p.x, p.y) ?? false;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (tapScreen(e.clientX, e.clientY)) e.preventDefault();
+});
 
 /**
  * In the browser (not the installed app, which is full screen already), go full screen

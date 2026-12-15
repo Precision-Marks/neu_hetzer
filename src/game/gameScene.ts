@@ -8,7 +8,7 @@ import { Game } from './world';
 import { TextScreen } from './textScreen';
 import { initRound, gameStep, StepResult } from './round';
 import { playerTurretInput } from './player';
-import { drawGame } from '../render/gameRender';
+import { drawGame, hudControlAt, type DrawOptions } from '../render/gameRender';
 import { Beep } from '../audio/beep';
 import { parseFxPreset, spawnImpactFx } from './effects';
 import { cos256, sin256 } from '../core/angle';
@@ -24,6 +24,8 @@ const PAUSE_MSG = 'PAUSED';
 /** Centered on the 80-column text screen, on the original STOPPED row. */
 const PAUSE_COL = TextScreen.centerCol(PAUSE_MSG.length);
 const PAUSE_ROW = 0x10;
+/** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
+const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 
 export class GameScene implements Scene {
   private beep = new Beep();
@@ -37,12 +39,16 @@ export class GameScene implements Scene {
   private fxTestCount = 0;
 
   private touch: boolean;
+  private drawOpts: DrawOptions = { hiddenLines: localStorage.getItem(HIDDEN_LINES_KEY) !== '0' };
 
   constructor(private input: Input, opts: { touch?: boolean } = {}) {
     this.touch = opts.touch ?? false;
     const q = new URLSearchParams(location.search);
     this.debug = q.get('debug') === '1';
     this.g.fxPreset = parseFxPreset(q.get('fx'));
+    // ?hlr=1 / ?hlr=0 sets hidden line removal for this visit, without saving it.
+    const hlr = q.get('hlr');
+    if (hlr === '1' || hlr === '0') this.drawOpts.hiddenLines = hlr === '1';
     input.onAnyKey(() => this.beep.unlock());
     this.startDemo();
     if (this.debug) {
@@ -128,6 +134,14 @@ export class GameScene implements Scene {
     this.g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
   }
 
+  tap(x: number, y: number): boolean {
+    if (hudControlAt(x, y) !== 'hiddenLines') return false;
+    const on = !this.drawOpts.hiddenLines;
+    this.drawOpts.hiddenLines = on;
+    localStorage.setItem(HIDDEN_LINES_KEY, on ? '1' : '0');
+    return true;
+  }
+
   /** Alternate armor and hard impacts 1200 units in front of the view. */
   private spawnTestImpact(): void {
     if (this.fxTestCount++ % FX_TEST_PERIOD !== 0) return;
@@ -156,7 +170,7 @@ export class GameScene implements Scene {
   }
 
   draw(r: VectorRenderer): void {
-    drawGame(r, this.g);
+    drawGame(r, this.g, this.drawOpts);
     if (this.debug) {
       const g = this.g;
       const p = g.player;

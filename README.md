@@ -53,6 +53,7 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
 - The original ran at about 11.3 fps. NEU HETZER runs a fixed 60 Hz step, with every speed, timer and turn rate converted so the game plays at the original pace.
 - The original used lookup tables for angles and trigonometry. NEU HETZER computes them in floating point, but keeps the speed quantization that shapes the game's balance.
 - The original drew raster lines on the PC-9801. NEU HETZER draws vector-scan style graphics instead: green phosphor, glow, persistence and depth-based brightness, with a stroke font.
+- The SOLID checkbox under the spare tanks turns on hidden line removal, which the original did not have. It is on by default; clear it to see the original see-through wireframes. Your browser remembers the setting.
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 

@@ -2,6 +2,7 @@
 
 import raw from './hetzer_data.json';
 import type { Model } from '../render/view3d';
+import { MODEL_FACES } from '../render/modelFaces';
 
 interface RawModel {
   verts: number[][];
@@ -29,7 +30,7 @@ interface RawData {
 const data = raw as unknown as RawData;
 
 function m(name: string): Model {
-  return data.models[name] as Model;
+  return { ...(data.models[name] as Model), faces: MODEL_FACES[name] };
 }
 
 export const MODELS = {

@@ -9,6 +9,8 @@ export interface Model {
   /** Vertices as [forward, up, left] in world units (forward = object heading). */
   verts: number[][];
   edges: number[][];
+  /** Faces for hidden line removal (not in the original data; see modelFaces.ts). */
+  faces?: number[][];
 }
 
 /** 3D viewport on screen (original view coords x -128..127, y -64..63, scaled by 2). */
@@ -64,9 +66,9 @@ export function textDisplayRow(row: number): number {
 }
 
 /** Projection scale: screen offset = 2 * 128 * X / Z. */
-const PROJ = 256;
+export const PROJ = 256;
 /** Near clip plane distance (original z' = 8 in depth/32 units). */
-const NEAR = 256;
+export const NEAR = 256;
 
 export class Camera {
   /** View (turret) direction, 256 units. */
@@ -123,6 +125,22 @@ function ensure(n: number): void {
   }
 }
 
+/**
+ * Receiver of transformed models in place of direct drawing (hidden line removal).
+ * xs, ys, zs hold the view-space vertices; they are scratch buffers, valid only during
+ * the call.
+ */
+export interface ModelSink {
+  addModel(model: Model, xs: Float64Array, ys: Float64Array, zs: Float64Array, bright: number, color: Color): void;
+}
+
+let modelSink: ModelSink | null = null;
+
+/** Send models drawn by drawModel() to `sink` instead of the renderer (null: draw them). */
+export function setModelSink(sink: ModelSink | null): void {
+  modelSink = sink;
+}
+
 export interface DrawOpts {
   /** Extra height in world units (e.g. heli altitude). */
   yOffset?: number;
@@ -162,6 +180,10 @@ export function drawModel(
     bufX[i] = cam.lateral(wx, wy);
     bufZ[i] = cam.depth(wx, wy);
     bufY[i] = u + yoff;
+  }
+  if (modelSink) {
+    modelSink.addModel(model, bufX, bufY, bufZ, bright, color);
+    return true;
   }
   for (const [a, b] of model.edges) {
     drawEdge3(r, bufX[a], bufY[a], bufZ[a], bufX[b], bufY[b], bufZ[b], bright, color);

@@ -124,6 +124,8 @@ export class TouchControls {
   private dpr = 1;
   /** Called after the layout changes (to refit the game screen). */
   onResize: () => void = () => {};
+  /** Offered every new finger first (CSS pixels); return true to take it (HUD controls). */
+  onScreenTap: (x: number, y: number) => boolean = () => false;
 
   constructor(private input: Input) {
     this.canvas.id = 'touch';
@@ -181,7 +183,9 @@ export class TouchControls {
     const x = e.clientX;
     const y = e.clientY;
     let f: Finger;
-    if (Math.hypot(x - L.stick.x, y - L.stick.y) <= L.stick.r * STICK_GRAB) {
+    if (this.onScreenTap(x, y)) {
+      f = { kind: 'other' };
+    } else if (Math.hypot(x - L.stick.x, y - L.stick.y) <= L.stick.r * STICK_GRAB) {
       f = { kind: 'stick', x, y };
     } else if (Math.hypot(x - L.pause.x, y - L.pause.y) <= L.pause.r * 1.6) {
       this.input.tap('Escape');

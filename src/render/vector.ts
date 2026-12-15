@@ -122,6 +122,15 @@ export class VectorRenderer {
     this.ctx.fillRect(0, 0, this.drawW, this.drawH);
   }
 
+  /** Logical screen coordinates of a point given in CSS pixels of the window. */
+  toLogical(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * SCREEN_W,
+      y: ((clientY - rect.top) / rect.height) * SCREEN_H,
+    };
+  }
+
   /**
    * Map later coordinates to (x * k + ox, y * k + oy) until the next call. Only the
    * positions are mapped; the beam width stays the same. Call with no arguments to reset.

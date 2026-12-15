@@ -1,9 +1,10 @@
 // Debug scene: shows every extracted model rotating in the 3D view.
-// Keys: Left/Right = previous/next model, Up/Down = distance.
+// Keys: Left/Right = previous/next model, Up/Down = distance. ?hlr=1: hidden line removal.
 
 import type { Scene } from '../scene';
 import { VectorRenderer, Color } from '../render/vector';
-import { Camera, VIEW, beginView, endView, drawViewFrame, drawModel, type Model } from '../render/view3d';
+import { Camera, VIEW, beginView, endView, drawViewFrame, drawModel, setModelSink, type Model } from '../render/view3d';
+import { HiddenLineRenderer } from '../render/hiddenLine';
 import { drawText, drawTextAt } from '../render/font';
 import { MODELS } from '../data/data';
 import type { Input } from '../core/input';
@@ -27,11 +28,13 @@ export class ModelViewer implements Scene {
   private heading = 0;
   private dist = 1600;
   private cam = new Camera();
+  private hl: HiddenLineRenderer | null = null;
 
   constructor(private input: Input) {
     const q = new URLSearchParams(location.search);
     this.index = Math.min(ENTRIES.length - 1, Math.max(0, Number(q.get('m') ?? 0)));
     this.heading = Number(q.get('h') ?? 0);
+    if (q.get('hlr') === '1') this.hl = new HiddenLineRenderer();
   }
 
   update(): void {
@@ -51,8 +54,16 @@ export class ModelViewer implements Scene {
     // Ground reference: a few posts and the horizon.
     beginView(r);
     r.line(VIEW.left, VIEW.cy, VIEW.right, VIEW.cy, 0.3);
+    if (this.hl) {
+      this.hl.begin();
+      setModelSink(this.hl);
+    }
     drawModel(r, this.cam, MODELS.obstacle, -1400, this.dist + 1200, 0);
     drawModel(r, this.cam, model, 0, this.dist, this.heading);
+    if (this.hl) {
+      setModelSink(null);
+      this.hl.flush(r);
+    }
     endView(r);
     drawTextAt(r, 1, 1, 'NEU HETZER MODEL VIEWER');
     drawTextAt(r, 1, 3, `${this.index + 1}/${ENTRIES.length} ${name}`, 1, Color.White);

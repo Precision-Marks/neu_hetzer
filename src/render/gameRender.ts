@@ -1,7 +1,7 @@
 // Draws the game screen from the Game state: 3D view, radar, sight and HUD.
 
 import { VectorRenderer, Color } from './vector';
-import { VIEW, beginView, endView, drawViewFrame, drawModel, project, type Model } from './view3d';
+import { VIEW, beginView, endView, drawViewFrame, drawModel, project, setModelSink, type Model } from './view3d';
 import { cos256, sin256, wrap256 } from '../core/angle';
 import { MODELS, TABLES } from '../data/data';
 import { Game, PL_DESTROYED } from '../game/world';
@@ -9,6 +9,16 @@ import { DRAW_DIST } from '../game/enemies';
 import { heliHeight } from '../game/heli';
 import { FxPreset } from '../game/effects';
 import { drawEffects } from './effectsRender';
+import { HiddenLineRenderer } from './hiddenLine';
+import { drawTextAt } from './font';
+
+/** Display options chosen by the player (not part of the game state). */
+export interface DrawOptions {
+  /** Hide lines behind objects (not in the original). */
+  hiddenLines: boolean;
+}
+
+const hiddenLine = new HiddenLineRenderer();
 
 const MOUNTAIN_Y = (() => {
   const h = [0x100];
@@ -16,7 +26,7 @@ const MOUNTAIN_Y = (() => {
   return h; // 129 entries, periodic (h[128] == h[0])
 })();
 
-export function drawGame(r: VectorRenderer, g: Game): void {
+export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions): void {
   const cam = g.cam;
   cam.viewAngle = g.player.viewAngle;
   cam.heightOffset = g.camHeight / 4;
@@ -30,8 +40,20 @@ export function drawGame(r: VectorRenderer, g: Game): void {
 
   // Everything on the 3D view is drawn in the original view coordinates.
   beginView(r);
-  drawMountains(r, g);
+  // With hidden line removal, the mountains and models are collected and drawn together;
+  // the impact effects stay in front of everything.
+  const hl = opts.hiddenLines ? hiddenLine : null;
+  if (hl) {
+    hl.begin();
+    setModelSink(hl);
+  }
+  drawMountains(r, g, hl);
   drawObjects(r, g);
+  if (hl) {
+    setModelSink(null);
+    hl.flush(r);
+  }
+  drawImpactEffects(r, g);
   drawVelocityMarker(r, g);
   drawSight(r, g);
   if (g.player.status === PL_DESTROYED) drawCracks(r, g);
@@ -39,6 +61,7 @@ export function drawGame(r: VectorRenderer, g: Game): void {
 
   drawRadar(r, g);
   drawLives(r, g);
+  drawCheckbox(r, CHECKBOX_COL, CHECKBOX_ROW, CHECKBOX_LABEL, opts.hiddenLines);
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
@@ -76,10 +99,38 @@ function drawLives(r: VectorRenderer, g: Game): void {
   }
 }
 
+/** Hidden line removal checkbox, under the spare tanks (an addition to the HUD). */
+const CHECKBOX_COL = 0x47;
+const CHECKBOX_ROW = 5;
+const CHECKBOX_LABEL = 'SOLID';
+const CHECKBOX_BRIGHTNESS = 0.95;
+
+/** HUD control under a logical screen point, for clicks and taps. */
+export function hudControlAt(x: number, y: number): 'hiddenLines' | null {
+  // Generous area around the box and its label, so that it is easy to hit on phones.
+  const left = (CHECKBOX_COL - 2) * 8;
+  const top = (CHECKBOX_ROW - 1.5) * 16;
+  if (x >= left && y >= top && y < top + 2 * 16) return 'hiddenLines';
+  return null;
+}
+
+/** Square box in a text cell, with a check mark when on, and the label after a space. */
+function drawCheckbox(r: VectorRenderer, col: number, row: number, label: string, on: boolean): void {
+  const cx = (col - 1) * 8 + 4;
+  const cy = (row - 1) * 16 + 8;
+  const h = 4.5;
+  r.rect(cx - h, cy - h, cx + h, cy + h, CHECKBOX_BRIGHTNESS);
+  if (on) {
+    r.line(cx - 2.5, cy, cx - 0.5, cy + 2.5, 1, Color.White);
+    r.line(cx - 0.5, cy + 2.5, cx + 3, cy - 2.5, 1, Color.White);
+  }
+  drawTextAt(r, col + 2, row, label, CHECKBOX_BRIGHTNESS);
+}
+
 /** Background mountain line brightness (0.55 x 2/3 x 1/2). */
 const MOUNTAIN_BRIGHTNESS = 0.55 * (2 / 3) * 0.5;
 
-function drawMountains(r: VectorRenderer, g: Game): void {
+function drawMountains(r: VectorRenderer, g: Game, hl: HiddenLineRenderer | null): void {
   const p0 = wrap256(-g.player.viewAngle) / 2; // profile index at the left edge
   const yAt = (p: number): number => {
     const i = Math.floor(p);
@@ -97,7 +148,8 @@ function drawMountains(r: VectorRenderer, g: Game): void {
     const pn = Math.min(p, end);
     const x2 = xAt(pn);
     const y2 = yAt(pn);
-    r.line(x1, y1, x2, y2, MOUNTAIN_BRIGHTNESS);
+    if (hl) hl.addFarLine(x1, y1, x2, y2, MOUNTAIN_BRIGHTNESS);
+    else r.line(x1, y1, x2, y2, MOUNTAIN_BRIGHTNESS);
     x1 = x2;
     y1 = y2;
     px = pn;
@@ -142,14 +194,21 @@ function drawObjects(r: VectorRenderer, g: Game): void {
   }
   const frame = g.frame;
   for (const s of g.shells) {
+    if (s.impact) continue;
     const [rx, ry] = rel(s);
-    if (s.impact) {
-      if (g.fxPreset === FxPreset.Original) drawImpact(r, g, rx, ry, Math.min(3, Math.floor(s.impactT)));
-    }
     // Shells in white; brightness still falls off with depth like the green objects.
-    else drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle, { color: Color.White });
+    drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle, { color: Color.White });
   }
   for (const e of g.explosions) drawExplosion(r, g, e);
+}
+
+/** Shell impacts: the original sparks or the added effects, never hidden. */
+function drawImpactEffects(r: VectorRenderer, g: Game): void {
+  if (g.fxPreset === FxPreset.Original) {
+    for (const s of g.shells) {
+      if (s.impact) drawImpact(r, g, g.relX(s.x), g.relY(s.y), Math.min(3, Math.floor(s.impactT)));
+    }
+  }
   drawEffects(r, g);
 }
 
