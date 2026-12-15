@@ -339,6 +339,10 @@ depth   = -sin(a)*x + cos(a)*y
 
 - `models`: obstacle, blitz, linx, heli, pike_hull, pike_turret, hq_base, hq_antenna, shell_frames[4], debris_frames[4]。
   頂点は `[前方, 上, 左]`（ワールド単位、前方 = 物体の向き）、辺は頂点インデックスの組。
+- LINX の辺テーブルには誤りがある。10 番目の辺（インデックス 9）が `5-4` で、底面（u = -96）を斜めに横切っている。
+  頂点は左右対称（3↔4、5↔6）で、左側の対応する辺は `5-3` なので、右後ろ下の縁 `6-4` の入力ミスと考えられる。
+  16 方向の事前回転データ（辺テーブル 0x2250〜0x2b1a）のすべてが同じ。ほかのモデルの辺は左右対称
+  （砲弾のフレーム 1・3 は回転途中のコマなので対称でない）。
 - `tables`: sin256, obstacles_xy, missions, レベル別表, hitbox（角度別半サイズ）, crack_lines, mountain_steps,
   impact_particles, edge_offset。
 

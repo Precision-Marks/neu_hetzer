@@ -33,7 +33,7 @@ export const MODEL_FACES: Record<string, number[][]> = {
     [10, 11, 12], [10, 11, 13], [10, 12, 13], [11, 12, 13],
   ],
   linx: [
-    // Hull. The bottom (0-3-5-6-4) has no edge 4-6; the original draws 4-5 across it.
+    // Hull. The original edge 4-5 across the bottom is fixed to 4-6 (data.ts EDGE_FIXES).
     [0, 1, 2], [0, 1, 3], [0, 2, 4], [1, 3, 5], [2, 4, 6], [1, 2, 6, 5], [0, 3, 5, 6, 4],
     // Turret: a tetrahedron lying on the top face.
     [7, 8, 9], [7, 8, 10], [7, 9, 10], [8, 9, 10],
