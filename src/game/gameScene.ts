@@ -26,10 +26,11 @@ const PAUSE_COL = TextScreen.centerCol(PAUSE_MSG.length);
 const PAUSE_ROW = 0x10;
 /**
  * Mission layout of the demo after start-up (a change: the original used mission 0, whose
- * single HQ stands straight ahead). Mission 1 has two HQs to the front left and right.
+ * single HQ stands straight ahead). Mission 6 has four HQs, two ahead to the left and
+ * right, which also send out a BLITZ (the demo stays at level 0, so never a PIKE).
  * After a game over the demo keeps the mission reached, as in the original.
  */
-const STARTUP_DEMO_MISSION = 1;
+const STARTUP_DEMO_MISSION = 6;
 /** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 
