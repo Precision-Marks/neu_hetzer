@@ -52,7 +52,7 @@ export const DEFAULT_STYLE: VectorStyle = {
 
 export class VectorRenderer {
   readonly style: VectorStyle = { ...DEFAULT_STYLE };
-  /** Screen flash (hit/explosion), 0..1. Tints the background green. */
+  /** Screen flash (hit/explosion): background green brightness, 0..1. */
   flashLevel = 0;
   /** Area to fit the screen into, in CSS pixels; null = the whole window. */
   fitArea: (() => Rect) | null = null;
@@ -191,8 +191,10 @@ export class VectorRenderer {
     ctx.fillRect(0, 0, this.drawW, this.drawH);
     ctx.globalCompositeOperation = 'lighter';
     if (this.flashLevel > 0) {
+      // Persistence keeps part of the earlier frames' flash, which adds up to
+      // 1 / (1 - persistence) times the level; scale it so the background shows flashLevel.
       const [r, g, b] = PALETTE[Color.Green];
-      ctx.fillStyle = `rgba(${r},${g},${b},${0.22 * this.flashLevel})`;
+      ctx.fillStyle = `rgba(${r},${g},${b},${this.flashLevel * (1 - style.persistence)})`;
       ctx.fillRect(0, 0, this.drawW, this.drawH);
     }
     let gain = style.glowGain;

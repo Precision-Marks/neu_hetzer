@@ -41,7 +41,9 @@ export function drawGame(r: VectorRenderer, g: Game): void {
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
   g.text.draw(r);
-  r.flashLevel = g.flashTimer / 10;
+  // Original flash_start/flash_step (18ef/18d2): the background palette is set to green
+  // 9/15 and lowered by 1/15 a frame. flashTimer starts at 10, one above the first level.
+  r.flashLevel = Math.max(0, g.flashTimer - 1) / 15;
 }
 
 /**
