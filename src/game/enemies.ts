@@ -373,7 +373,9 @@ export function hqUpdate(g: Game): boolean {
       }
     }
     if (h.status !== 0) {
-      if (h.status > 1) h.antenna = wrap256(h.antenna + 8 * K);
+      // The original turns the antenna 8 units per frame in both states 2 and 3.
+      // Port change: double it while alerted (state 3) so the alert is visible.
+      if (h.status > 1) h.antenna = wrap256(h.antenna + (h.status === 3 ? 16 : 8) * K);
       plotIfNear(g, h, c.d);
     }
   });
