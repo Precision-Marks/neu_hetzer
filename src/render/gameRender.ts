@@ -24,7 +24,9 @@ export function drawGame(r: VectorRenderer, g: Game): void {
 
   // Frames: 3D view and radar.
   drawViewFrame(r);
-  r.rect(0x100, 0, 0x17f, 0x7f, 0.85);
+  // Radar top edge on the original pixel row 0, whose center is y = 0.5; at y = 0 half
+  // of the beam would fall off the top of the screen.
+  r.rect(0x100, 0.5, 0x17f, 0x7f, 0.85);
 
   // Everything on the 3D view is drawn in the original view coordinates.
   beginView(r);

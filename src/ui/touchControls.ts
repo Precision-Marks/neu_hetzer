@@ -146,6 +146,9 @@ export class TouchControls {
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     window.addEventListener('blur', () => this.releaseAll());
     window.addEventListener('resize', () => this.resize());
+    // The safe area can change without a resize event, or after it (entering full screen
+    // around a camera cutout); the probe's size follows the insets.
+    new ResizeObserver(() => this.resize()).observe(this.probe, { box: 'border-box' });
     this.resize();
   }
 
