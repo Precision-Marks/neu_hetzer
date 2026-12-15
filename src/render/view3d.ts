@@ -2,7 +2,8 @@
 // (see docs/analysis.md 2.3) with floating point math and runtime model rotation.
 
 import { cos256, sin256 } from '../core/angle';
-import { VectorRenderer, Color } from './vector';
+import { VectorRenderer, Color, SCREEN_W, SCREEN_H } from './vector';
+import { CELL_H } from './font';
 
 export interface Model {
   /** Vertices as [forward, up, left] in world units (forward = object heading). */
@@ -19,6 +20,48 @@ export const VIEW = {
   cx: 320,
   cy: 254,
 };
+
+/**
+ * The 3D view is enlarged to the full screen width, keeping its aspect ratio (a change:
+ * the original drew it 512x256 in the middle of the 640x400 screen). View drawing keeps
+ * the original coordinates (VIEW and everything drawn inside it); beginView() makes the
+ * renderer map them to the screen. The top edge stays at y = 128, under the radar.
+ */
+export const VIEW_SCALE = SCREEN_W / 512;
+const VIEW_OX = -VIEW.left * VIEW_SCALE;
+const VIEW_OY = VIEW.top - VIEW.top * VIEW_SCALE;
+
+/** Draw in the original view coordinates until endView(). */
+export function beginView(r: VectorRenderer): void {
+  r.setTransform(VIEW_SCALE, VIEW_OX, VIEW_OY);
+}
+
+export function endView(r: VectorRenderer): void {
+  r.setTransform();
+}
+
+/**
+ * Frame around the enlarged 3D view, in screen coordinates (original 0x3f,0x7f-0x240,399).
+ * As in the original, it runs to the bottom of the screen, leaving a strip below the
+ * clipped view (original 382-399, here 446-463) where the bottom text rows sit.
+ */
+export function drawViewFrame(r: VectorRenderer, brightness = 0.85): void {
+  r.rect(0.5, VIEW.top - 1, SCREEN_W - 0.5, SCREEN_H - 1, brightness);
+}
+
+/** First text row that lies on the 3D view (y >= 128). */
+const VIEW_FIRST_ROW = VIEW.top / CELL_H + 1;
+const DISPLAY_ROWS = SCREEN_H / CELL_H;
+
+/**
+ * Screen row for an original text row. Rows on the 3D view move down with the enlarged
+ * view, so that messages keep their place relative to it (row 12 above the sight, etc.).
+ */
+export function textDisplayRow(row: number): number {
+  if (row < VIEW_FIRST_ROW) return row;
+  const center = VIEW.top + ((row - 0.5) * CELL_H - VIEW.top) * VIEW_SCALE;
+  return Math.min(DISPLAY_ROWS, Math.floor(center / CELL_H) + 1);
+}
 
 /** Projection scale: screen offset = 2 * 128 * X / Z. */
 const PROJ = 256;

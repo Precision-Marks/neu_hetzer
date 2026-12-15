@@ -1,9 +1,12 @@
 // Emulation of the PC-98 text screen (80x25) the original used for HUD messages via
 // gotoxy()/cprintf(). Text persists until overwritten, exactly like text VRAM.
+// Rows keep the original numbering; rows on the enlarged 3D view are drawn lower down
+// (textDisplayRow).
 
 import type { VectorRenderer } from '../render/vector';
 import { Color } from '../render/vector';
 import { drawTextAt } from '../render/font';
+import { textDisplayRow } from '../render/view3d';
 
 export const TEXT_COLS = 80;
 export const TEXT_ROWS = 25;
@@ -59,7 +62,7 @@ export class TextScreen {
       for (let c = 0; c <= TEXT_COLS; c++) {
         const ch = c < TEXT_COLS ? line[c] : ' ';
         if (start >= 0 && (ch === ' ' || cols[c] !== cols[start])) {
-          drawTextAt(r, start + 1, row + 1, line.slice(start, c).join(''), brightness, cols[start]);
+          drawTextAt(r, start + 1, textDisplayRow(row + 1), line.slice(start, c).join(''), brightness, cols[start]);
           start = -1;
         }
         if (ch !== ' ' && start < 0) start = c;

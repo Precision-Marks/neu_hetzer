@@ -1,12 +1,13 @@
 // Vector-scan monitor style renderer.
 //
-// Game code submits line segments in the original 640x400 logical coordinates.
+// Game code submits line segments in 640x464 logical coordinates: the original 640x400
+// screen, made taller because the 3D view is enlarged to the full width (see view3d.ts).
 // Each frame the segments are drawn sharp into an offscreen "beam" canvas, blurred into a
 // half-resolution glow canvas, and composited additively over a slowly fading copy of the
 // previous frame (phosphor persistence).
 
 export const SCREEN_W = 640;
-export const SCREEN_H = 400;
+export const SCREEN_H = 464;
 
 /** Line colors. */
 export const Color = {
@@ -55,6 +56,11 @@ export class VectorRenderer {
   // Segment buckets: index = color * LEVELS + level, each a flat [x1,y1,x2,y2,...] list.
   private buckets: number[][] = [];
 
+  // Uniform scale and offset applied to submitted coordinates (see setTransform).
+  private tk = 1;
+  private tx = 0;
+  private ty = 0;
+
   private scale = 1;
   private offX = 0;
   private offY = 0;
@@ -70,7 +76,7 @@ export class VectorRenderer {
     window.addEventListener('resize', () => this.resize());
   }
 
-  /** Fit the logical screen into the window, keeping 16:10. */
+  /** Fit the logical screen into the window, keeping its aspect ratio. */
   resize(): void {
     const dpr = window.devicePixelRatio || 1;
     const ww = window.innerWidth;
@@ -97,12 +103,23 @@ export class VectorRenderer {
     this.ctx.fillRect(0, 0, this.drawW, this.drawH);
   }
 
+  /**
+   * Map later coordinates to (x * k + ox, y * k + oy) until the next call. Only the
+   * positions are mapped; the beam width stays the same. Call with no arguments to reset.
+   */
+  setTransform(k = 1, ox = 0, oy = 0): void {
+    this.tk = k;
+    this.tx = ox;
+    this.ty = oy;
+  }
+
   /** Add one line segment. brightness: 0..1. */
   line(x1: number, y1: number, x2: number, y2: number, brightness = 1, color: Color = Color.Green): void {
     if (brightness <= 0) return;
     const level = Math.min(LEVELS - 1, Math.max(0, Math.round(brightness * (LEVELS - 1))));
     const b = this.buckets[color * LEVELS + level];
-    b.push(x1, y1, x2, y2);
+    const { tk, tx, ty } = this;
+    b.push(x1 * tk + tx, y1 * tk + ty, x2 * tk + tx, y2 * tk + ty);
   }
 
   rect(x1: number, y1: number, x2: number, y2: number, brightness = 1, color: Color = Color.Green): void {

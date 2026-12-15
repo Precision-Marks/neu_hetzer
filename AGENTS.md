@@ -39,7 +39,7 @@ src/game/shells.ts       shells, hit tests, explosions
 src/game/effects.ts      cosmetic impact effects (real time, Math.random; never touch game state)
 src/game/textScreen.ts   emulated PC-98 80×25 text VRAM (gotoxy / cprintf semantics)
 src/render/vector.ts     vector-scan renderer (beam, glow, persistence; Green / White)
-src/render/view3d.ts     camera, projection, clipping, drawModel
+src/render/view3d.ts     camera, projection, clipping, drawModel, view enlargement
 src/render/gameRender.ts frame, mountains, objects, radar, sight, HUD
 src/render/font.ts       stroke font (4×6 grid glyphs)
 src/render/effectsRender.ts  draws the impact effects as 3D vector lines
@@ -54,7 +54,8 @@ src/debug/modelViewer.ts ?viewer
 - **Angles have 256 steps per circle.** 0 = +X, 64 = +Y, counter-clockwise. Use `wrap256` and `diff256`, not radians.
 - **Speeds are quantized.** The original computed movement as `((v >> 6) * sin) >> 2`, so speeds snap to multiples of 64. `mulBig` / `moveBig` reproduce this, and it sets the real enemy speeds. Keep it.
 - **Coordinates are absolute, and relative positions wrap.** The original stored int16 coordinates relative to the player. The port stores absolute positions and rebuilds relative ones with `g.relX` / `g.relY`, which wrap with `wrap16` (±0x8000). Obstacles wrap with a 0x3fff period (`obstacleRel`). Any difference between two positions must go through one of these. The helicopter is the exception: its coordinates are already player-relative, because the original never subtracted the player's motion from them.
-- **The text HUD is a character grid.** Write with `g.text.put(col, row, text, color)` (1-based, like `gotoxy`) or `g.text.putCentered`. Text persists until overwritten or until `initRound` clears the screen, just like text VRAM. Keep text on the grid; don't add pixel offsets.
+- **The text HUD is a character grid.** Write with `g.text.put(col, row, text, color)` (1-based, like `gotoxy`) or `g.text.putCentered`. Text persists until overwritten or until `initRound` clears the screen, just like text VRAM. Keep text on the grid; don't add pixel offsets. Use the original row numbers: rows 9 and below lie on the 3D view and are drawn lower down to follow its enlargement (`textDisplayRow`).
+- **The 3D view is enlarged.** The logical screen is 640×464. The original 512×256 view is scaled 1.25× to the full width. Draw on the view in the original coordinates (`VIEW`) between `beginView(r)` and `endView(r)`; draw the radar and HUD outside them.
 - **Colors.** Green is the default. White is for shells, the centered player-facing messages and the demo prompts. Brightness falls with depth (`depthBrightness`). The renderer quantizes brightness to 16 levels.
 
 ## Finding the original behavior
@@ -75,7 +76,7 @@ src/debug/modelViewer.ts ?viewer
 3. For visual changes, take a headless screenshot. `pre=N` runs N steps before the first frame, so the result is deterministic:
    ```sh
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
-     --hide-scrollbars --window-size=640,400 --virtual-time-budget=8000 \
+     --hide-scrollbars --window-size=640,464 --virtual-time-budget=8000 \
      --screenshot=/tmp/shot.png "http://localhost:5173/?debug=1&start=1&hold=17&pre=900"
    ```
    Headless Chrome sometimes returns a black frame. Retry until the image is not black.

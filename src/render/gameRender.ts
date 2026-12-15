@@ -1,7 +1,7 @@
 // Draws the game screen from the Game state: 3D view, radar, sight and HUD.
 
 import { VectorRenderer, Color } from './vector';
-import { VIEW, drawModel, project, type Model } from './view3d';
+import { VIEW, beginView, endView, drawViewFrame, drawModel, project, type Model } from './view3d';
 import { cos256, sin256, wrap256 } from '../core/angle';
 import { MODELS, TABLES } from '../data/data';
 import { Game, PL_DESTROYED } from '../game/world';
@@ -23,15 +23,19 @@ export function drawGame(r: VectorRenderer, g: Game): void {
   cam.update();
 
   // Frames: 3D view and radar.
-  r.rect(0x3f, 0x7f, 0x240, 399, 0.85);
+  drawViewFrame(r);
   r.rect(0x100, 0, 0x17f, 0x7f, 0.85);
 
+  // Everything on the 3D view is drawn in the original view coordinates.
+  beginView(r);
   drawMountains(r, g);
   drawObjects(r, g);
-  drawRadar(r, g);
   drawVelocityMarker(r, g);
   drawSight(r, g);
   if (g.player.status === PL_DESTROYED) drawCracks(r, g);
+  endView(r);
+
+  drawRadar(r, g);
   drawLives(r, g);
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));

@@ -3,7 +3,7 @@
 
 import type { Scene } from '../scene';
 import { VectorRenderer, Color } from '../render/vector';
-import { Camera, VIEW, drawModel, type Model } from '../render/view3d';
+import { Camera, VIEW, beginView, endView, drawViewFrame, drawModel, type Model } from '../render/view3d';
 import { drawText, drawTextAt } from '../render/font';
 import { MODELS } from '../data/data';
 import type { Input } from '../core/input';
@@ -47,11 +47,13 @@ export class ModelViewer implements Scene {
   draw(r: VectorRenderer): void {
     const [name, model] = ENTRIES[this.index];
     this.cam.update();
-    r.rect(VIEW.left - 1, VIEW.top - 1, VIEW.right + 2, 399);
+    drawViewFrame(r, 1);
     // Ground reference: a few posts and the horizon.
+    beginView(r);
     r.line(VIEW.left, VIEW.cy, VIEW.right, VIEW.cy, 0.3);
     drawModel(r, this.cam, MODELS.obstacle, -1400, this.dist + 1200, 0);
     drawModel(r, this.cam, model, 0, this.dist, this.heading);
+    endView(r);
     drawTextAt(r, 1, 1, 'NEU HETZER MODEL VIEWER');
     drawTextAt(r, 1, 3, `${this.index + 1}/${ENTRIES.length} ${name}`, 1, Color.White);
     drawTextAt(r, 1, 4, `DIST ${Math.round(this.dist)}  VERTS ${model.verts.length}  EDGES ${model.edges.length}`, 0.7);
