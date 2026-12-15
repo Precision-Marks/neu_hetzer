@@ -24,6 +24,12 @@ const PAUSE_MSG = 'PAUSED';
 /** Centered on the 80-column text screen, on the original STOPPED row. */
 const PAUSE_COL = TextScreen.centerCol(PAUSE_MSG.length);
 const PAUSE_ROW = 0x10;
+/**
+ * Mission layout of the demo after start-up (a change: the original used mission 0, whose
+ * single HQ stands straight ahead). Mission 1 has two HQs to the front left and right.
+ * After a game over the demo keeps the mission reached, as in the original.
+ */
+const STARTUP_DEMO_MISSION = 1;
 /** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 
@@ -50,6 +56,7 @@ export class GameScene implements Scene {
     const hlr = q.get('hlr');
     if (hlr === '1' || hlr === '0') this.drawOpts.hiddenLines = hlr === '1';
     input.onAnyKey(() => this.beep.unlock());
+    this.g.mission = STARTUP_DEMO_MISSION;
     this.startDemo();
     if (this.debug) {
       this.hold = Number(q.get('hold') ?? 0);

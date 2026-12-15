@@ -96,6 +96,7 @@ USB / Bluetooth のゲームパッド（Gamepad API の標準配置）でも操�
 | 10 行目: `BY KEN INOUE` | 廃止。24 行目に `COPYRIGHT(C) 1989-2026 TAKESHI INOUE` を表示 |
 | 12 行目: `PUSH TRIGGER TO START` | 12 行目: `PRESS SPACE TO START`（白）。タッチ画面では `PRESS FIRE TO START` |
 | ― | 21 行目に操作説明 `↑↓←→: MOVE   Z/X: TURRET   SPACE: FIRE`（白）。タッチ画面では `STICK: MOVE   ◁ ▷: TURRET` |
+| 起動直後のデモはミッション 0 の配置（HQ が 1 つ、真正面） | ミッション 1 の配置（HQ が 2 つ、左前と右前）。正面に HQ があるより見栄えがよいため。ゲームオーバー後のデモは原作どおり、到達したミッションの配置のまま |
 
 ## 4. 演出・タイミング
 
