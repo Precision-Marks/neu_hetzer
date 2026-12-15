@@ -253,6 +253,10 @@ export class Game {
     if (this.score >= this.nextExtra && this.lives !== 0) {
       this.lives++;
       this.nextExtra = this.nextExtra === 10000 ? 100000 : this.nextExtra + 100000;
+      // Refresh the spare-tank icons together with the score. The original only redrew
+      // them from player_update, which does not run while docking, so an extra life from
+      // the mission bonus showed up only in the next round.
+      this.livesShown = Math.min(3, Math.max(0, this.lives - 1));
     }
     if (this.score > this.hiScore) {
       this.hiScore = this.score;
