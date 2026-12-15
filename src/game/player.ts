@@ -37,11 +37,11 @@ export function playerTurretInput(p: Player, keys: TurretKeys): void {
 
 /**
  * Length of the destroyed sequence on game over, in original frames. The original code
- * uses 0x1e + 0x10 (46 frames, 4.1 s at the nominal 11.3 fps), but on real hardware the
- * explosion-heavy frames ran slower and the sequence lasted about 5 s; 56 frames
- * reproduces that.
+ * uses 0x1e + 0x10 (46 frames, 4.1 s at the nominal 11.3 fps). It is stretched to 112
+ * frames (about 10 s) so that G A M E   O V E R stays on screen for a while.
  */
-const GAME_OVER_END = 0x38;
+const GAME_OVER_END = 0x70;
+
 
 /** Returns false when the player is lost (destroyed sequence finished). */
 export function playerUpdate(g: Game, input: number): boolean {
