@@ -32,6 +32,28 @@ if (touch) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && scene instanceof GameScene) scene.pause();
   });
+  enterFullscreenOnTouch();
+}
+
+/**
+ * In the browser (not the installed app, which is full screen already), go full screen
+ * on a touch, and again on the next touch after leaving it (back gesture). It must run
+ * with user activation, which a touch grants when the finger lifts (touchend).
+ * iPhone Safari has no Fullscreen API for pages, so this does nothing there.
+ */
+function enterFullscreenOnTouch(): void {
+  const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  if (installed || !document.fullscreenEnabled) return;
+  let pending = false;
+  input.onAnyKey(() => {
+    // Both pointerup and touchend call this; only touchend carries user activation.
+    if (pending || document.fullscreenElement || navigator.userActivation?.isActive === false) return;
+    pending = true;
+    document.documentElement
+      .requestFullscreen({ navigationUI: 'hide' })
+      .catch(() => {})
+      .finally(() => (pending = false));
+  });
 }
 
 // Offline support for the installed app (PWA). Not in development, to keep Vite's reload.
