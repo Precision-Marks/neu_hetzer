@@ -208,7 +208,13 @@ function decay(v: number, step: number): number {
 /** Bounce off obstacles, HQs and enemies (original player_collide). */
 function collide(g: Game, p: Player): void {
   if (!p.collided && !g.hitsObstacle(0, 0, 0x100) && !g.hitsHq(0, 0, 0x100)) return;
-  g.playSound(SOUND_COLLIDE);
+  // Retrigger once per original frame (not every 60 Hz step). The original restarted the
+  // sweep every ~5 VSYNC ticks while the contact lasted, so it warbles; retriggered on
+  // every step it would hold one pitch.
+  if (p.collideSoundFrame !== g.frame) {
+    p.collideSoundFrame = g.frame;
+    g.playSound(SOUND_COLLIDE);
+  }
   p.collided = true;
   if (!p.prevCollided) {
     p.velAngle = wrap256(p.velAngle + 0x80);

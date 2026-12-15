@@ -57,6 +57,8 @@ export class Player {
   sightOn = true;
   collided = false;
   prevCollided = false;
+  /** Original frame (Game.frame) of the last collision sound trigger. */
+  collideSoundFrame = -1;
   blockedTimer = 0;
   warnTimer = 0;
   warnOn = false;
