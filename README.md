@@ -113,6 +113,11 @@ C のソースは残っていなかったので、実行ファイルを逆アセ
 - **遊ぶ**: https://tinoue.github.io/neu_hetzer/
 - **操作**: ↑↓ で前進・後退、←→ で車体の旋回、Z / X で砲塔の旋回、スペースで発射、Esc で一時停止
 - **資料**: 開発メモ、原作の解析結果、原作からの変更点は [docs/](docs/) にあります
+- **作者**: 井上 健（1989 年の原作と、2026 年の NEU HETZER）
+
+## Author
+
+**Takeshi Inoue** ([@tinoue](https://github.com/tinoue)) wrote the original HETZER for the PC-9801 in 1989 with Turbo C and BGI, and rebuilt it as NEU HETZER in 2026.
 
 ## License
 
