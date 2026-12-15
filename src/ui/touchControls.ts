@@ -48,6 +48,10 @@ const STICK_DEAD = 0.25;
 const STICK_GRAB = 1.5;
 /** A button finger presses the nearest button within this many button radii. */
 const BUTTON_REACH = 1.35;
+/** Turret button radius, in stick radii. */
+const TURRET_R = 0.5;
+/** Half width of the button cluster (turret buttons' outer edges), in stick radii. */
+const CLUSTER_HALF_W = 0.62 + TURRET_R;
 /** Landscape: smallest game-screen size, relative to the full fit, to make room for the controls. */
 const LANDSCAPE_MIN_SCALE = 0.85;
 
@@ -74,7 +78,7 @@ export function computeLayout(ww: number, wh: number, s: Insets): TouchLayout {
     R = clamp(Math.min(aw * 0.2, ch * 0.3), 40, 90);
     // Lower half of the control area, where the thumbs rest.
     cy = Math.min(top + ch * 0.58, wh - s.b - R * 1.2 - pad);
-    const side = Math.max(R * 1.1 + pad, aw * 0.25);
+    const side = Math.max(R * CLUSTER_HALF_W + pad, aw * 0.25);
     stickX = s.l + side;
     clusterX = ww - s.r - side;
     pause = { x: ww - s.r - pad - 18, y: top + pad + 18, r: 18 };
@@ -82,13 +86,13 @@ export function computeLayout(ww: number, wh: number, s: Insets): TouchLayout {
     // Screen in the middle, controls in the bottom corners. The screen gives up to
     // LANDSCAPE_MIN_SCALE of its size to make room; past that the controls overlap it.
     R = clamp(ah * 0.18, 40, 80);
-    const column = pad + R * 2.2;
+    const column = pad + R * 2 * CLUSTER_HALF_W;
     const full = Math.min(aw, (ah * SCREEN_W) / SCREEN_H);
     const sw = Math.max(Math.min(full, aw - 2 * column), full * LANDSCAPE_MIN_SCALE);
     screen = { x: s.l + (aw - sw) / 2, y: s.t, w: sw, h: ah };
     cy = wh - s.b - pad - R * 1.1;
     stickX = s.l + pad + R * 1.1;
-    clusterX = ww - s.r - pad - R * 1.1;
+    clusterX = ww - s.r - pad - R * CLUSTER_HALF_W;
     pause = { x: s.l + pad + 18, y: s.t + pad + 18, r: 18 };
   }
   return {
@@ -96,9 +100,9 @@ export function computeLayout(ww: number, wh: number, s: Insets): TouchLayout {
     screen,
     stick: { x: stickX, y: cy, r: R },
     // FIRE below, the two turret buttons above it.
-    fire: { x: clusterX, y: cy + R * 0.38, r: R * 0.6 },
-    turretL: { x: clusterX - R * 0.5, y: cy - R * 0.6, r: R * 0.38 },
-    turretR: { x: clusterX + R * 0.5, y: cy - R * 0.6, r: R * 0.38 },
+    fire: { x: clusterX, y: cy + R * 0.45, r: R * 0.6 },
+    turretL: { x: clusterX - R * 0.62, y: cy - R * 0.7, r: R * TURRET_R },
+    turretR: { x: clusterX + R * 0.62, y: cy - R * 0.7, r: R * TURRET_R },
     pause,
   };
 }
