@@ -37,6 +37,9 @@ export function drawGame(r: VectorRenderer, g: Game): void {
   r.flashLevel = g.flashTimer / 10;
 }
 
+/** Background mountain line brightness (0.55 x 2/3 x 1/2). */
+const MOUNTAIN_BRIGHTNESS = 0.55 * (2 / 3) * 0.5;
+
 function drawMountains(r: VectorRenderer, g: Game): void {
   const p0 = wrap256(-g.player.viewAngle) / 2; // profile index at the left edge
   const yAt = (p: number): number => {
@@ -55,7 +58,7 @@ function drawMountains(r: VectorRenderer, g: Game): void {
     const pn = Math.min(p, end);
     const x2 = xAt(pn);
     const y2 = yAt(pn);
-    r.line(x1, y1, x2, y2, 0.55);
+    r.line(x1, y1, x2, y2, MOUNTAIN_BRIGHTNESS);
     x1 = x2;
     y1 = y2;
     px = pn;
@@ -102,7 +105,8 @@ function drawObjects(r: VectorRenderer, g: Game): void {
   for (const s of g.shells) {
     const [rx, ry] = rel(s);
     if (s.impact) drawImpact(r, g, rx, ry, Math.min(3, Math.floor(s.impactT)));
-    else drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle);
+    // Shells in white; brightness still falls off with depth like the green objects.
+    else drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle, { color: Color.White });
   }
   for (const e of g.explosions) drawExplosion(r, g, e);
 }
@@ -197,19 +201,14 @@ function drawVelocityMarker(r: VectorRenderer, g: Game): void {
   r.line(sx(u), sy(yTip), sx(u + 2), sy(yBase), 1, Color.White);
 }
 
-/** Gun sight and turret-direction arrow (original 218c). Blinks while reloading. */
+/**
+ * Gun sight (original 218c). Blinks while reloading. The original's turret-direction
+ * arrow above the sight is dropped along with the Shift turret toggle it served.
+ */
 function drawSight(r: VectorRenderer, g: Game): void {
   const p = g.player;
   if (!p.sightOn) return;
   if (Math.ceil(p.reloadCnt) & 1) return;
-  const arrowColor = p.turretTurning ? Color.White : Color.Green;
-  if (p.turretDir === 0) {
-    r.line(0x128, 0xd0, 0x134, 0xcc, 1, arrowColor);
-    r.line(0x128, 0xd0, 0x134, 0xd4, 1, arrowColor);
-  } else {
-    r.line(0x158, 0xd0, 0x14c, 0xcc, 1, arrowColor);
-    r.line(0x158, 0xd0, 0x14c, 0xd4, 1, arrowColor);
-  }
   const c = g.inSight ? Color.White : Color.Green;
   const lines = [
     [0x128, 0x11c, 0x158, 0x11c], [0x128, 0xd8, 0x158, 0xd8],

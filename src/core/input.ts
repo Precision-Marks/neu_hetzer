@@ -5,11 +5,10 @@ export const IN_BACK = 0x02;
 export const IN_LEFT = 0x04;
 export const IN_RIGHT = 0x08;
 export const IN_FIRE = 0x10;
-export const IN_SHIFT = 0x20;
 
 const GAME_KEYS = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyX',
-  'Space', 'ShiftLeft', 'ShiftRight', 'Escape',
+  'Space', 'Escape',
 ]);
 
 export class Input {
@@ -47,7 +46,7 @@ export class Input {
     return q;
   }
 
-  /** Original-style input bits for movement, fire and turret toggle. */
+  /** Original-style input bits for movement and fire. */
   bits(): number {
     let b = 0;
     if (this.isDown('ArrowUp')) b |= IN_FORWARD;
@@ -55,7 +54,6 @@ export class Input {
     if (this.isDown('ArrowLeft')) b |= IN_LEFT;
     if (this.isDown('ArrowRight')) b |= IN_RIGHT;
     if (this.isDown('Space')) b |= IN_FIRE;
-    if (this.isDown('ShiftLeft') || this.isDown('ShiftRight')) b |= IN_SHIFT;
     return b;
   }
 

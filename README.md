@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-ブラウザで http://localhost:5173/ を開く。デモ画面でスペースか Shift を押すとゲームが始まる。
+ブラウザで http://localhost:5173/ を開く。デモ画面でスペースを押すとゲームが始まる。
 
 ### キー操作
 
@@ -25,9 +25,8 @@ npm run dev
 | ↑ / ↓ | 前進 / 後退 |
 | ← / → | 車体の左旋回 / 右旋回 |
 | Z / X | 砲塔の左旋回 / 右旋回 |
-| Shift | 砲塔旋回（離すたびに左右が反転するトグル） |
 | Space | 砲弾発射 |
-| Esc | 一時停止（`PAUSED. HIT ESC TO QUIT`。もう一度 Esc でデモへ戻り、他のキーで再開） |
+| Esc | 一時停止（`PAUSED` を表示。何かキーを押すと再開） |
 
 効果音は WebAudio で元のビープ音を再現している。ブラウザの自動再生制限のため、最初にキーを押したときから鳴る。
 
@@ -92,6 +91,9 @@ analysis/            EXE 解析用のツールと中間生成物
 
 - 60fps で動かすため、速度・タイマー・旋回量などの定数をすべて換算している
 - バトルゾーン操作モード（`-B`）とステラー7 操作モード（`-S`）は省略した
-- 一時停止メニュー（CTRL-R / CTRL-D）は廃止した。Esc で停止して `PAUSED. HIT ESC TO QUIT` を表示し、もう一度 Esc でデモへ戻る。それ以外のキーで再開する
+- Shift による砲塔旋回（左右トグル）と、照準上の砲塔旋回方向の矢印は廃止した
+- 一時停止メニュー（CTRL-R / CTRL-D）は廃止した。Esc で停止して `PAUSED` を表示し、何かキーを押すと再開する
 - HQ との当たり判定は、生きている HQ だけを対象にしている
 - 隠しコマンドは `?debug=1` のときだけ使える
+- メッセージの英語を見直した: `DOCK WITH FRIEND` → `PREPARE FOR SKYHOOK`、`RUSH INTO NEXT MISSION` → `PROCEED TO NEXT MISSION`、`TURLET` → `TURRET`、`GOOD WORK ! BONUS n` → `GOOD WORK! BONUS n`（敵全滅の 2 倍ボーナスは `BONUS n X 2` と表示）
+- 画面中央のメッセージは白で表示する

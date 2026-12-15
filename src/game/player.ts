@@ -3,6 +3,7 @@
 import { K } from '../core/timing';
 import { atan256, cos256, sin256, diff256, wrap256, turnToward } from '../core/angle';
 import { IN_BACK, IN_FIRE, IN_FORWARD, IN_LEFT, IN_RIGHT } from '../core/input';
+import { Color } from '../render/vector';
 import {
   Game, Player, PL_DESTROYED, PL_DOCKING, PL_DROPPING, PL_NORMAL, SOUND_COLLIDE, SOUND_EXPLODE,
 } from './world';
@@ -13,11 +14,10 @@ export function playerInit(g: Game): void {
   g.player = p;
 }
 
-/** Turret key state from the keyboard (left/right arrows, Shift toggles). */
+/** Turret key state from the keyboard (Z / X). The original Shift toggle is dropped. */
 export interface TurretKeys {
   left: boolean;
   right: boolean;
-  shift: boolean;
 }
 
 /** Original input-side turret handling (part of the key routine). */
@@ -28,14 +28,10 @@ export function playerTurretInput(p: Player, keys: TurretKeys): void {
   } else if (keys.right) {
     p.turretTurning = true;
     p.turretDir = 1;
-  } else if (keys.shift) {
-    p.turretTurning = true;
   } else {
+    // The turret stops as soon as the key is released, as in the original.
     p.turretTurning = false;
-    if (p.turretRate !== 0) {
-      p.turretDir = p.turretDir === 0 ? 1 : 0;
-      p.turretRate = 0;
-    }
+    p.turretRate = 0;
   }
 }
 
@@ -79,7 +75,7 @@ function update(g: Game, input: number): boolean {
     // Retrigger once per original frame (not every 60 Hz step), so the sweep restarts
     // every ~5 VSYNC ticks and warbles like the original.
     if (before === 0 || Math.floor(p.counter) > Math.floor(before)) g.playSound(SOUND_EXPLODE);
-    if (before < 0x10 && p.counter >= 0x10 && g.lives === 0) g.text.put(0x20, 0xf, 'G A M E   O V E R');
+    if (before < 0x10 && p.counter >= 0x10 && g.lives === 0) g.text.put(0x20, 0xf, 'G A M E   O V E R', Color.White);
     const end = g.lives === 0 ? GAME_OVER_END : 0x0a + 0x10;
     if (p.counter >= end) return false;
   }
@@ -240,7 +236,7 @@ function damagePanel(g: Game): void {
   }
   if (p.fwdMax < 0x80) g.text.put(0x16, 3, 'ENGINE');
   if (p.rudder < 3) g.text.put(0x16, 4, 'RUDDER');
-  if (p.turretMax < 3) g.text.put(0x16, 5, 'TURLET');
+  if (p.turretMax < 3) g.text.put(0x16, 5, 'TURRET');
   if (p.reloadTime > 10) g.text.put(0x16, 6, 'GUN');
 }
 

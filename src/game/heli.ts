@@ -6,14 +6,24 @@ import { K } from '../core/timing';
 import { atan256, turnToward } from '../core/angle';
 import { Game, cheb, moveBig } from './world';
 import { playerStartDock } from './player';
+import { Color } from '../render/vector';
 
 export function heliInit(g: Game, showReady: boolean): void {
   if (showReady && !g.demo && !g.firstInit) {
-    g.text.put(0x20, 10, 'READY FOR MISSION');
-    g.text.put(0x24, 12, 'GOOD LUCK !');
+    g.text.put(0x20, 10, 'READY FOR MISSION', Color.White);
+    g.text.put(0x24, 12, 'GOOD LUCK !', Color.White);
   }
   g.camHeight = 0x1400;
   g.heli = { state: 1, angle: 0x40, x: 0, y: 0, timer: 0x14, alt: 0x14 };
+}
+
+/** White message centered on the screen. */
+function putCentered(g: Game, row: number, text: string): void {
+  g.text.putCentered(row, text, Color.White);
+}
+
+function clearRow(g: Game, row: number): void {
+  g.text.put(1, row, ' '.repeat(80));
 }
 
 /**
@@ -26,8 +36,8 @@ export function heliUpdate(g: Game, enemiesAlive: boolean, missionDone: boolean)
     case 0:
       if (!missionDone) return false;
       g.heli = { state: 3, angle: 0x60, x: 0x1fff, y: 0x1fff, timer: 0, alt: 0x14 };
-      g.text.put(0x20, 10, 'MISSION COMPLETED');
-      g.text.put(0x20, 12, 'DOCK WITH  FRIEND');
+      g.text.put(0x20, 10, 'MISSION COMPLETED', Color.White);
+      putCentered(g, 12, 'PREPARE FOR SKYHOOK');
       return false;
 
     case 1: // dropping the player: lower the camera
@@ -72,12 +82,14 @@ export function heliUpdate(g: Game, enemiesAlive: boolean, missionDone: boolean)
         h.state = 4;
         h.timer = 100;
         h.alt = 0;
-        g.text.put(0x20, 10, '                 ');
-        g.text.put(0x20, 12, '                 ');
-        const bonus = (enemiesAlive ? 500 : 1000) * (g.mission + 1);
-        g.addScore(bonus);
-        g.text.put(0x1e, 10, `GOOD WORK ! BONUS ${bonus}`);
-        g.text.put(0x1e, 12, 'RUSH INTO NEXT MISSION');
+        clearRow(g, 10);
+        clearRow(g, 12);
+        // Base bonus 500 x (mission + 1), doubled when no LINX/BLITZ/PIKE is left.
+        // The doubling is shown as "X 2" so the reward for a clean sweep is visible.
+        const base = 500 * (g.mission + 1);
+        g.addScore(enemiesAlive ? base : base * 2);
+        putCentered(g, 10, `GOOD WORK! BONUS ${base}${enemiesAlive ? '' : ' X 2'}`);
+        putCentered(g, 12, 'PROCEED TO NEXT MISSION');
       }
       break;
     }

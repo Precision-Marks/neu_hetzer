@@ -1,18 +1,21 @@
 // Top-level flow: demo (attract mode), play, pause (original main / demo_loop).
 
 import type { Scene } from '../scene';
-import type { VectorRenderer } from '../render/vector';
-import { Input, IN_FIRE, IN_SHIFT } from '../core/input';
+import { Color, type VectorRenderer } from '../render/vector';
+import { Input, IN_FIRE } from '../core/input';
 import { STEP_SEC } from '../core/timing';
 import { Game } from './world';
+import { TextScreen } from './textScreen';
 import { initRound, gameStep, StepResult } from './round';
 import { playerTurretInput } from './player';
 import { drawGame } from '../render/gameRender';
 import { Beep } from '../audio/beep';
 
-const PAUSE_MSG = 'PAUSED. HIT ESC TO QUIT';
+const CONTROLS_GUIDE = '↑↓←→: MOVE   Z/X: TURRET   SPACE: FIRE';
+const COPYRIGHT = 'COPYRIGHT(C) 1989-2026 TAKESHI INOUE';
+const PAUSE_MSG = 'PAUSED';
 /** Centered on the 80-column text screen, on the original STOPPED row. */
-const PAUSE_COL = 40 - Math.floor(PAUSE_MSG.length / 2);
+const PAUSE_COL = TextScreen.centerCol(PAUSE_MSG.length);
 const PAUSE_ROW = 0x10;
 
 export class GameScene implements Scene {
@@ -47,9 +50,13 @@ export class GameScene implements Scene {
     g.level = 0;
     g.invincible = false;
     g.lives = 3;
-    g.text.put(0x21, 9, 'HOVER TANK HETZER');
-    g.text.put(0x23, 10, 'BY KEN INOUE');
-    g.text.put(0x1f, 12, 'PUSH TRIGGER TO START');
+    // Title one row below the original row 9, inside the top of the 3D view.
+    g.text.put(0x21, 10, 'HOVER TANK HETZER');
+    // Start prompt above the sight (row 12, where the original had PUSH TRIGGER TO START),
+    // controls guide below it.
+    g.text.putCentered(12, 'PRESS SPACE TO START', Color.White);
+    g.text.putCentered(21, CONTROLS_GUIDE, Color.Green);
+    g.text.putCentered(24, COPYRIGHT, Color.Green);
   }
 
   private startGame(): void {
@@ -72,11 +79,7 @@ export class GameScene implements Scene {
       if (pressed.length > 0) {
         this.paused = false;
         g.text.put(PAUSE_COL, PAUSE_ROW, ' '.repeat(PAUSE_MSG.length));
-        // Esc while paused quits to the demo; any other key resumes.
-        if (pressed.includes('Escape')) {
-          this.startDemo();
-          return;
-        }
+        // Any key resumes.
         if (this.debug && pressed.includes('KeyC')) this.finishRound(StepResult.RoundClear);
         if (this.debug && pressed.includes('KeyU')) g.invincible = !g.invincible;
       }
@@ -85,20 +88,19 @@ export class GameScene implements Scene {
 
     const bits = this.input.bits() | this.hold;
     if (g.demo) {
-      if (bits & (IN_FIRE | IN_SHIFT)) {
+      if (bits & IN_FIRE) {
         this.startGame();
         return;
       }
     } else if (pressed.includes('Escape')) {
       this.paused = true;
-      g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG);
+      g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
       return;
     }
 
     playerTurretInput(g.player, {
       left: this.input.turretLeft(),
       right: this.input.turretRight(),
-      shift: (bits & IN_SHIFT) !== 0,
     });
     const res = gameStep(g, bits);
     if (res !== StepResult.Continue) this.finishRound(res);
