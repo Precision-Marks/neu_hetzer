@@ -60,53 +60,14 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 
-## Development
+## Documents (Japanese)
 
-You need Node.js 22 or later.
-
-```sh
-npm install
-npm run dev        # dev server at http://localhost:5173/
-npm run build      # type check + production build into dist/
-npm run typecheck
-```
-
-The build uses relative paths, so `dist/` can be served from any static host. Every push to `main` is built and deployed to GitHub Pages by [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
-
-Useful URL parameters while developing:
-
-| Parameter | What it does |
-|---|---|
-| `?debug=1` | Debug keys: C = clear the round, U = toggle invincibility |
-| `&start=1` | Skip the demo and start a game |
-| `&hold=N` | Hold input bits N down (e.g. 17 = forward + fire) |
-| `&pre=N` | Run N steps before the first frame (for headless screenshots) |
-| `?fx=orig` | Use the original impact dots instead of the ricochet streaks and debris |
-| `&fxtest=1` | Spawn impact effects in front of the player every 48 steps |
-| `?viewer` | Model viewer |
-| `?touch=1` / `?touch=0` | Force the on-screen touch controls on / off |
-
-`npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` runs the game logic without a browser.
-
-```
-src/
-  core/     timing (60 Hz conversion), 256-step angles, input, Turbo C compatible RNG
-  game/     player, helicopter, enemies, shells, rounds, 80x25 text screen
-  render/   vector-scan renderer, stroke font, 3D projection, HUD
-  audio/    PC-98 beeper emulation with WebAudio
-  data/     models and tables extracted from the original executable
-analysis/   reverse-engineering scripts (Ghidra, data extraction, DOSBox-X config)
-docs/       design notes, written in Japanese
-```
-
-### Documents (Japanese)
-
-- [docs/development.md](docs/development.md): development notes and the reverse-engineering workflow
+- [docs/development.md](docs/development.md): how to build and debug the game (commands, debug URL parameters, directory layout) and the reverse-engineering workflow
 - [docs/analysis.md](docs/analysis.md): specification of the original, recovered from the executable
 - [docs/implementation.md](docs/implementation.md): design of the port
 - [docs/changes.md](docs/changes.md): every intentional change from the original
 
-If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the project's rules.
+If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the project's rules and commands in English.
 
 ## Author
 

@@ -47,6 +47,8 @@ npm run dev
 
 ## 開発
 
+Node.js 22 以降が必要。最初に `npm install` で依存パッケージを入れる。
+
 | コマンド | 内容 |
 |---|---|
 | `npm run dev` | 開発サーバ（Vite） |
@@ -54,6 +56,8 @@ npm run dev
 | `npm run preview` | ビルド結果を確認する |
 | `npm run typecheck` | 型チェックだけを行う |
 | `npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` | ブラウザなしでゲームロジックを走らせ、状態を表示する |
+
+`main` にプッシュするたびに、[.github/workflows/deploy.yml](../.github/workflows/deploy.yml) がビルドして GitHub Pages（https://tinoue.github.io/neu_hetzer/）に公開する。
 
 ### デバッグ用 URL パラメータ
 
