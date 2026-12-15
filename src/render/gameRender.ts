@@ -30,11 +30,40 @@ export function drawGame(r: VectorRenderer, g: Game): void {
   drawVelocityMarker(r, g);
   drawSight(r, g);
   if (g.player.status === PL_DESTROYED) drawCracks(r, g);
+  drawLives(r, g);
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
   g.text.draw(r);
   r.flashLevel = g.flashTimer / 10;
+}
+
+/**
+ * Spare-tank icon (replaces the original's '*'), in logical pixels with (0, 0) at the
+ * bottom-left: a right triangle with the right angle at the bottom right (base a little
+ * longer than its height), its top cut off at 3/4 of the height to make a trapezoid,
+ * and the gun barrel running left, level, from the sloped side at half the uncut height.
+ */
+const LIFE_W = 12;
+const LIFE_SLOPE_H = 10; // height of the uncut triangle
+const LIFE_H = LIFE_SLOPE_H * 0.75;
+const LIFE_TOP_X = (LIFE_W * LIFE_H) / LIFE_SLOPE_H; // where the cut meets the slope
+const LIFE_ICON: Array<[number, number, number, number]> = [
+  [0, 0, LIFE_W, 0], // base
+  [LIFE_W, 0, LIFE_W, LIFE_H], // rear (vertical) side
+  [LIFE_W, LIFE_H, LIFE_TOP_X, LIFE_H], // top
+  [LIFE_TOP_X, LIFE_H, 0, 0], // sloped front
+  [LIFE_W / 2, LIFE_SLOPE_H / 2, 0, LIFE_SLOPE_H / 2], // barrel
+];
+
+/** Spare lives at the original's text position (row 3, the '*' cells at columns 0x47+2i). */
+function drawLives(r: VectorRenderer, g: Game): void {
+  for (let i = 0; i < g.livesShown; i++) {
+    const cx = (0x47 - 1 + 2 * i) * 8 + 4; // center of the original '*' cell
+    const x0 = cx - LIFE_W / 2;
+    const y0 = 2 * 16 + 8 + LIFE_SLOPE_H / 2; // base line (the uncut triangle centered in row 3)
+    for (const [ax, ay, bx, by] of LIFE_ICON) r.line(x0 + ax, y0 - ay, x0 + bx, y0 - by, 0.95);
+  }
 }
 
 /** Background mountain line brightness (0.55 x 2/3 x 1/2). */

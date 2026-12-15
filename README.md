@@ -65,6 +65,7 @@ docs/
   plan.md            全体の方針（Step 1 の要件）
   analysis.md        EXE 解析結果の仕様書（座標系、敵 AI、テーブル類など）
   implementation.md  Step 1 の実装方針と作業計画
+  changes.md         オリジナルからの変更点
 org/                 オリジナルの HETZER.EXE とマニュアル HETZER.TXT
 src/
   main.ts            60Hz 固定ステップのメインループ
@@ -89,11 +90,9 @@ analysis/            EXE 解析用のツールと中間生成物
 
 ## 原作との違い（Step 1）
 
+原作から意図的に変えた点（操作、表示、メッセージ、演出のタイミングなど）は [docs/changes.md](docs/changes.md) にまとめている。主なものは次のとおり。
+
 - 60fps で動かすため、速度・タイマー・旋回量などの定数をすべて換算している
-- バトルゾーン操作モード（`-B`）とステラー7 操作モード（`-S`）は省略した
-- Shift による砲塔旋回（左右トグル）と、照準上の砲塔旋回方向の矢印は廃止した
-- 一時停止メニュー（CTRL-R / CTRL-D）は廃止した。Esc で停止して `PAUSED` を表示し、何かキーを押すと再開する
-- HQ との当たり判定は、生きている HQ だけを対象にしている
-- 隠しコマンドは `?debug=1` のときだけ使える
-- メッセージの英語を見直した: `DOCK WITH FRIEND` → `PREPARE FOR SKYHOOK`、`RUSH INTO NEXT MISSION` → `PROCEED TO NEXT MISSION`、`TURLET` → `TURRET`、`GOOD WORK ! BONUS n` → `GOOD WORK! BONUS n`（敵全滅の 2 倍ボーナスは `BONUS n X 2` と表示）
-- 画面中央のメッセージは白で表示する
+- 操作は ↑↓←→ で移動、Z / X で砲塔旋回。Shift トグル、バトルゾーン / ステラー7 操作モード、一時停止メニューは廃止した
+- ベクタースキャン風の描画とストロークフォント。画面中央のメッセージと砲弾は白で表示する
+- 一部のメッセージの英語を見直した（`PREPARE FOR SKYHOOK` など）

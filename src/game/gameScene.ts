@@ -55,7 +55,7 @@ export class GameScene implements Scene {
     // Start prompt above the sight (row 12, where the original had PUSH TRIGGER TO START),
     // controls guide below it.
     g.text.putCentered(12, 'PRESS SPACE TO START', Color.White);
-    g.text.putCentered(21, CONTROLS_GUIDE, Color.Green);
+    g.text.putCentered(21, CONTROLS_GUIDE, Color.White);
     g.text.putCentered(24, COPYRIGHT, Color.Green);
   }
 

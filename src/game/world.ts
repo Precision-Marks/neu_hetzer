@@ -150,6 +150,8 @@ export class Game {
   obstacles: Array<{ x: number; y: number }> = [];
   hqs: Hq[] = [];
   hqCount = 0;
+  /** Spare-tank icons shown in the HUD (the original printed ' *' per spare life). */
+  livesShown = 0;
   linx: Linx[] = [];
   blitz: Tank[] = [];
   pike: Tank[] = [];

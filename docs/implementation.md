@@ -1,6 +1,6 @@
 # NEU HETZER Step 1 実装案
 
-元の仕様は [analysis.md](analysis.md) を参照。ここでは移植版の構成と、元仕様からの変更点を書く。
+元の仕様は [analysis.md](analysis.md) を参照。ここでは移植版の構成と方針を書く。原作からの変更点の一覧は [changes.md](changes.md) にまとめている。
 
 ## 1. 方針
 

@@ -16,6 +16,7 @@ export function initRound(g: Game, full: boolean): void {
   g.rng.srand(Date.now() & 0xffffffff);
   g.frames = 0;
   g.text.clear();
+  g.livesShown = 0;
   playerInit(g);
   heliInit(g, full);
   g.linx = [];

@@ -240,9 +240,9 @@ function damagePanel(g: Game): void {
   if (p.reloadTime > 10) g.text.put(0x16, 6, 'GUN');
 }
 
+/** Spare lives, up to 3 (original hud_lives; drawn as tank icons by the renderer). */
 function livesHud(g: Game): void {
-  const n = Math.min(3, Math.max(0, g.lives - 1));
-  g.text.put(0x46, 3, ' * * *'.slice(0, n * 2).padEnd(6, ' '));
+  g.livesShown = Math.min(3, Math.max(0, g.lives - 1));
 }
 
 /** Random part damage, one roll per 20 points (original player_damage_parts). */
