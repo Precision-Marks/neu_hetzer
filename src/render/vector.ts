@@ -24,6 +24,14 @@ const PALETTE: Array<[number, number, number]> = [
   [215, 255, 225], // White
 ];
 
+/** Rectangle in CSS pixels. */
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface VectorStyle {
   /** Beam width in logical pixels. */
   beamWidth: number;
@@ -46,6 +54,8 @@ export class VectorRenderer {
   readonly style: VectorStyle = { ...DEFAULT_STYLE };
   /** Screen flash (hit/explosion), 0..1. Tints the background green. */
   flashLevel = 0;
+  /** Area to fit the screen into, in CSS pixels; null = the whole window. */
+  fitArea: (() => Rect) | null = null;
 
   private ctx: CanvasRenderingContext2D;
   private beam = document.createElement('canvas');
@@ -64,6 +74,8 @@ export class VectorRenderer {
   private scale = 1;
   private offX = 0;
   private offY = 0;
+  /** Upper limit of the device pixel ratio used for the canvas (lowered on phones). */
+  maxDpr = Infinity;
   private drawW = SCREEN_W;
   private drawH = SCREEN_H;
 
@@ -76,18 +88,17 @@ export class VectorRenderer {
     window.addEventListener('resize', () => this.resize());
   }
 
-  /** Fit the logical screen into the window, keeping its aspect ratio. */
+  /** Fit the logical screen into the window (or fitArea), centered, keeping its aspect ratio. */
   resize(): void {
-    const dpr = window.devicePixelRatio || 1;
-    const ww = window.innerWidth;
-    const wh = window.innerHeight;
-    const s = Math.min(ww / SCREEN_W, wh / SCREEN_H);
+    const dpr = Math.min(this.maxDpr, window.devicePixelRatio || 1);
+    const a = this.fitArea?.() ?? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+    const s = Math.min(a.w / SCREEN_W, a.h / SCREEN_H);
     const cssW = Math.floor(SCREEN_W * s);
     const cssH = Math.floor(SCREEN_H * s);
     this.canvas.style.width = `${cssW}px`;
     this.canvas.style.height = `${cssH}px`;
-    this.canvas.style.left = `${Math.floor((ww - cssW) / 2)}px`;
-    this.canvas.style.top = `${Math.floor((wh - cssH) / 2)}px`;
+    this.canvas.style.left = `${Math.floor(a.x + (a.w - cssW) / 2)}px`;
+    this.canvas.style.top = `${Math.floor(a.y + (a.h - cssH) / 2)}px`;
     this.drawW = Math.max(1, Math.round(cssW * dpr));
     this.drawH = Math.max(1, Math.round(cssH * dpr));
     this.canvas.width = this.drawW;

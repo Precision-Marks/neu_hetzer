@@ -1,4 +1,5 @@
-// Keyboard state, mapped to the original input bits.
+// Keyboard state (plus keys held by the on-screen touch controls), mapped to the
+// original input bits.
 
 export const IN_FORWARD = 0x01;
 export const IN_BACK = 0x02;
@@ -13,6 +14,8 @@ const GAME_KEYS = new Set([
 
 export class Input {
   private down = new Set<string>();
+  /** Keys held by the on-screen touch controls (src/ui/touchControls.ts). */
+  private virtualDown = new Set<string>();
   private pressedQueue: string[] = [];
   private listeners: Array<() => void> = [];
 
@@ -30,13 +33,33 @@ export class Input {
     target.addEventListener('blur', () => this.down.clear());
   }
 
-  /** Called on any keydown (used to unlock audio). */
+  /** Called on any keydown or touch gesture (used to unlock audio). */
   onAnyKey(fn: () => void): void {
     this.listeners.push(fn);
   }
 
+  /** Run the onAnyKey listeners from a touch gesture handler (pointerup / touchend). */
+  notifyGesture(): void {
+    for (const l of this.listeners) l();
+  }
+
+  /**
+   * Replace the set of keys held by the touch controls. Keys that were not held before
+   * are queued as presses, like a keydown.
+   */
+  setVirtual(codes: Iterable<string>): void {
+    const next = new Set(codes);
+    for (const c of next) if (!this.virtualDown.has(c)) this.pressedQueue.push(c);
+    this.virtualDown = next;
+  }
+
+  /** Queue a press without holding the key (touch buttons that act on the press only). */
+  tap(code: string): void {
+    this.pressedQueue.push(code);
+  }
+
   isDown(code: string): boolean {
-    return this.down.has(code);
+    return this.down.has(code) || this.virtualDown.has(code);
   }
 
   /** Keys pressed since the last call (edge-triggered), in order. */

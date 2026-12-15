@@ -14,6 +14,10 @@ import { parseFxPreset, spawnImpactFx } from './effects';
 import { cos256, sin256 } from '../core/angle';
 
 const CONTROLS_GUIDE = '↑↓←→: MOVE   Z/X: TURRET   SPACE: FIRE';
+const START_PROMPT = 'PRESS SPACE TO START';
+// Touch screens: the on-screen controls (src/ui/touchControls.ts) instead of the keys.
+const CONTROLS_GUIDE_TOUCH = 'STICK: MOVE   ◁ ▷: TURRET';
+const START_PROMPT_TOUCH = 'PRESS FIRE TO START';
 const FX_TEST_PERIOD = 48;
 const COPYRIGHT = 'COPYRIGHT(C) 1989-2026 TAKESHI INOUE';
 const PAUSE_MSG = 'PAUSED';
@@ -32,7 +36,10 @@ export class GameScene implements Scene {
   private fxTest = false;
   private fxTestCount = 0;
 
-  constructor(private input: Input) {
+  private touch: boolean;
+
+  constructor(private input: Input, opts: { touch?: boolean } = {}) {
+    this.touch = opts.touch ?? false;
     const q = new URLSearchParams(location.search);
     this.debug = q.get('debug') === '1';
     this.g.fxPreset = parseFxPreset(q.get('fx'));
@@ -62,8 +69,8 @@ export class GameScene implements Scene {
     g.text.put(0x21, 10, 'HOVER TANK HETZER');
     // Start prompt above the sight (row 12, where the original had PUSH TRIGGER TO START),
     // controls guide below it.
-    g.text.putCentered(12, 'PRESS SPACE TO START', Color.White);
-    g.text.putCentered(21, CONTROLS_GUIDE, Color.White);
+    g.text.putCentered(12, this.touch ? START_PROMPT_TOUCH : START_PROMPT, Color.White);
+    g.text.putCentered(21, this.touch ? CONTROLS_GUIDE_TOUCH : CONTROLS_GUIDE, Color.White);
     g.text.putCentered(24, COPYRIGHT, Color.Green);
   }
 
@@ -101,8 +108,7 @@ export class GameScene implements Scene {
         return;
       }
     } else if (pressed.includes('Escape')) {
-      this.paused = true;
-      g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
+      this.pause();
       return;
     }
 
@@ -113,6 +119,13 @@ export class GameScene implements Scene {
     const res = gameStep(g, bits);
     if (res !== StepResult.Continue) this.finishRound(res);
     if (this.fxTest) this.spawnTestImpact();
+  }
+
+  /** Pause the game (Esc, or the page going to the background on touch screens). */
+  pause(): void {
+    if (this.g.demo || this.paused) return;
+    this.paused = true;
+    this.g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
   }
 
   /** Alternate armor and hard impacts 1200 units in front of the view. */

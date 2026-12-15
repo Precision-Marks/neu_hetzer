@@ -45,7 +45,9 @@ src/render/font.ts       stroke font (4×6 grid glyphs)
 src/render/effectsRender.ts  draws the impact effects as 3D vector lines
 src/audio/beep.ts        8253 beeper emulation (divisors, priorities, VSYNC ticks)
 src/data/                models and tables extracted from the executable (do not hand-edit)
+src/ui/touchControls.ts  on-screen stick and buttons for touch screens (sets keys on Input)
 src/debug/modelViewer.ts ?viewer
+public/                  PWA manifest, service worker (sw.js), icons (tools/make_icons.py)
 ```
 
 ## Concepts you must know
@@ -56,6 +58,7 @@ src/debug/modelViewer.ts ?viewer
 - **Coordinates are absolute, and relative positions wrap.** The original stored int16 coordinates relative to the player. The port stores absolute positions and rebuilds relative ones with `g.relX` / `g.relY`, which wrap with `wrap16` (±0x8000). Obstacles wrap with a 0x3fff period (`obstacleRel`). Any difference between two positions must go through one of these. The helicopter is the exception: its coordinates are already player-relative, because the original never subtracted the player's motion from them.
 - **The text HUD is a character grid.** Write with `g.text.put(col, row, text, color)` (1-based, like `gotoxy`) or `g.text.putCentered`. Text persists until overwritten or until `initRound` clears the screen, just like text VRAM. Keep text on the grid; don't add pixel offsets. Use the original row numbers: rows 9 and below lie on the 3D view and are drawn lower down to follow its enlargement (`textDisplayRow`).
 - **The 3D view is enlarged.** The logical screen is 640×464. The original 512×256 view is scaled 1.25× to the full width. Draw on the view in the original coordinates (`VIEW`) between `beginView(r)` and `endView(r)`; draw the radar and HUD outside them.
+- **Touch screens get on-screen controls; desktops must not change.** `src/ui/touchControls.ts` turns fingers into virtual keys on `Input` (`setVirtual`, `tap`), so the game reads them like keyboard keys. It only runs on `pointer: coarse` devices (or `?touch=1`). Keep desktop behavior unchanged when you touch this code.
 - **Colors.** Green is the default. White is for shells, the centered player-facing messages and the demo prompts. Brightness falls with depth (`depthBrightness`). The renderer quantizes brightness to 16 levels.
 
 ## Finding the original behavior

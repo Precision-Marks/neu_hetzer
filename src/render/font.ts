@@ -1,7 +1,12 @@
 // Stroke (vector) font. Glyphs are polylines on a 4x6 grid (x right, y down).
 // Each glyph string: polylines separated by ';', points "x,y" separated by spaces.
 
-import { VectorRenderer, Color } from './vector';
+import { Color } from './vector';
+
+/** Anything that takes line segments (the VectorRenderer, the touch-control overlay). */
+export interface LineSink {
+  line(x1: number, y1: number, x2: number, y2: number, brightness?: number, color?: Color): void;
+}
 
 const GLYPHS: Record<string, string> = {
   A: '0,6 0,2 2,0 4,2 4,6; 0,4 4,4',
@@ -63,6 +68,9 @@ const GLYPHS: Record<string, string> = {
   // Horizontal arrows are inset so that '←→' does not read as one double arrow.
   '←': '3.5,3 0.5,3; 2,1.5 0.5,3 2,4.5',
   '→': '0.5,3 3.5,3; 2,1.5 3.5,3 2,4.5',
+  // Turret buttons of the touch controls; inset like the arrows so that '◁▷' stays apart.
+  '◁': '3.5,0.5 0.5,3 3.5,5.5 3.5,0.5',
+  '▷': '0.5,0.5 3.5,3 0.5,5.5 0.5,0.5',
 };
 
 type Polyline = number[]; // flat x,y list
@@ -91,7 +99,7 @@ const OY = 2;
 
 /** Draw text with its cell's top-left at logical (x, y). `scale` enlarges the cell. */
 export function drawText(
-  r: VectorRenderer,
+  r: LineSink,
   x: number,
   y: number,
   text: string,
@@ -122,7 +130,7 @@ export function drawText(
 
 /** Draw text at an original text-screen position (gotoxy: column and row start at 1). */
 export function drawTextAt(
-  r: VectorRenderer,
+  r: LineSink,
   col: number,
   row: number,
   text: string,

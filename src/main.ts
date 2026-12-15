@@ -6,13 +6,38 @@ import { STEP_SEC } from './core/timing';
 import type { Scene } from './scene';
 import { ModelViewer } from './debug/modelViewer';
 import { GameScene } from './game/gameScene';
+import { TouchControls } from './ui/touchControls';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const renderer = new VectorRenderer(canvas);
 const input = new Input(window);
 const params = new URLSearchParams(location.search);
 
-const scene: Scene = params.has('viewer') ? new ModelViewer(input) : new GameScene(input);
+// Touch screens (phones, tablets) get on-screen controls; ?touch=1 / ?touch=0 forces it.
+const touchParam = params.get('touch');
+const touch =
+  !params.has('viewer') &&
+  (touchParam === '1' || (touchParam !== '0' && matchMedia('(pointer: coarse)').matches));
+
+const scene: Scene = params.has('viewer') ? new ModelViewer(input) : new GameScene(input, { touch });
+
+if (touch) {
+  document.documentElement.classList.add('touch');
+  renderer.maxDpr = 2; // phones are often 3x; the glow pass costs too much there
+  const controls = new TouchControls(input);
+  renderer.fitArea = () => controls.screenArea();
+  controls.onResize = () => renderer.resize();
+  renderer.resize();
+  // Pause when the page goes to the background (app switch, incoming call).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && scene instanceof GameScene) scene.pause();
+  });
+}
+
+// Offline support for the installed app (PWA). Not in development, to keep Vite's reload.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 
 // Debug: run N steps synchronously before the first frame (?debug=1&pre=N),
 // so headless screenshots can capture a deterministic later state.

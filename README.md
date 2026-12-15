@@ -40,7 +40,9 @@ You get an extra tank at 10,000 points and then every 100,000 points.
 | Space | Fire (and start the game) |
 | Esc | Pause; press any key to resume |
 
-You need a desktop browser and a keyboard; Chrome is the recommended browser. Browsers keep pages silent until you press a key, so the sound starts with your first key press. The high score is kept in your browser's local storage.
+On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right. A finger can slide without lifting, from forward to reverse on the stick or from one button to another. Hold the phone upright (game on top, controls below) or sideways. Add the page to your home screen to play it full screen, offline too.
+
+Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then. On an iPhone in silent mode there is no sound. The high score is kept in your browser's local storage.
 
 ## Faithful, with a few changes
 
@@ -76,6 +78,7 @@ Useful URL parameters while developing:
 | `?fx=orig` | Use the original impact dots instead of the ricochet streaks and debris |
 | `&fxtest=1` | Spawn impact effects in front of the player every 48 steps |
 | `?viewer` | Model viewer |
+| `?touch=1` / `?touch=0` | Force the on-screen touch controls on / off |
 
 `npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` runs the game logic without a browser.
 
