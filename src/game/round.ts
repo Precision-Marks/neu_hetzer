@@ -6,7 +6,8 @@ import { playerInit, playerUpdate } from './player';
 import { heliInit, heliUpdate } from './heli';
 import { blitzUpdate, hqUpdate, linxUpdate, pikeUpdate, spawnLinx } from './enemies';
 import { explosionsUpdate, shellsUpdate } from './shells';
-import { K } from '../core/timing';
+import { K, STEP_SEC } from '../core/timing';
+import { effectsUpdate } from './effects';
 
 /**
  * Set up a round. `full`: new mission (all HQs from the mission table); otherwise the
@@ -17,6 +18,7 @@ export function initRound(g: Game, full: boolean): void {
   g.frames = 0;
   g.text.clear();
   g.livesShown = 0;
+  g.effects = [];
   playerInit(g);
   heliInit(g, full);
   g.linx = [];
@@ -82,6 +84,7 @@ export function gameStep(g: Game, input: number): StepResult {
   g.allHqDestroyed = hqUpdate(g);
   shellsUpdate(g);
   explosionsUpdate(g);
+  effectsUpdate(g, STEP_SEC);
   g.frames += K;
   if (!alive) return StepResult.PlayerLost;
   if (docked) return StepResult.RoundClear;

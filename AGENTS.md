@@ -36,11 +36,13 @@ src/game/player.ts       hover physics, turret, damage, destroyed sequence
 src/game/heli.ts         rescue helicopter state machine (drop / leave / pickup / dock)
 src/game/enemies.ts      LINX, BLITZ, PIKE, HQ
 src/game/shells.ts       shells, hit tests, explosions
+src/game/effects.ts      cosmetic impact effects (real time, Math.random; never touch game state)
 src/game/textScreen.ts   emulated PC-98 80×25 text VRAM (gotoxy / cprintf semantics)
 src/render/vector.ts     vector-scan renderer (beam, glow, persistence; Green / White)
 src/render/view3d.ts     camera, projection, clipping, drawModel
 src/render/gameRender.ts frame, mountains, objects, radar, sight, HUD
 src/render/font.ts       stroke font (4×6 grid glyphs)
+src/render/effectsRender.ts  draws the impact effects as 3D vector lines
 src/audio/beep.ts        8253 beeper emulation (divisors, priorities, VSYNC ticks)
 src/data/                models and tables extracted from the executable (do not hand-edit)
 src/debug/modelViewer.ts ?viewer

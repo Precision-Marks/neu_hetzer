@@ -7,6 +7,8 @@ import { MODELS, TABLES } from '../data/data';
 import { Game, PL_DESTROYED } from '../game/world';
 import { DRAW_DIST } from '../game/enemies';
 import { heliHeight } from '../game/heli';
+import { FxPreset } from '../game/effects';
+import { drawEffects } from './effectsRender';
 
 const MOUNTAIN_Y = (() => {
   const h = [0x100];
@@ -133,11 +135,14 @@ function drawObjects(r: VectorRenderer, g: Game): void {
   const frame = g.frame;
   for (const s of g.shells) {
     const [rx, ry] = rel(s);
-    if (s.impact) drawImpact(r, g, rx, ry, Math.min(3, Math.floor(s.impactT)));
+    if (s.impact) {
+      if (g.fxPreset === FxPreset.Original) drawImpact(r, g, rx, ry, Math.min(3, Math.floor(s.impactT)));
+    }
     // Shells in white; brightness still falls off with depth like the green objects.
     else drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle, { color: Color.White });
   }
   for (const e of g.explosions) drawExplosion(r, g, e);
+  drawEffects(r, g);
 }
 
 /** Shell impact sparks (original 2eca): white points at the shell's depth. */

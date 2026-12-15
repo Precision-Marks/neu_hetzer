@@ -7,6 +7,7 @@ import { Game, Shell, SOUND_HIT, PL_DOCKING, PL_NORMAL, wrap16 } from './world';
 import { directionFactor, playerHit } from './player';
 import { inViewCone } from '../render/view3d';
 import { DRAW_DIST } from './enemies';
+import { spawnImpactFx, type HitKind } from './effects';
 
 const HB = TABLES.hitbox;
 
@@ -36,14 +37,14 @@ function damageOf(s: Shell): number {
   return Math.ceil(s.life) * 2 + s.power;
 }
 
-/** Returns true if the shell hit something (original 3132). Coordinates are absolute. */
-function collide(g: Game, s: Shell): boolean {
+/** Returns what the shell hit, or null (original 3132). Coordinates are absolute. */
+function collide(g: Game, s: Shell): HitKind | null {
   // Obstacles (positions wrapped around the player).
   for (const o of g.obstacles) {
     const [rx, ry] = g.obstacleRel(o);
     const ox = g.player.x + rx;
     const oy = g.player.y + ry;
-    if ((s.drawn && preciseHit(s, HB.obstacle, ox, oy, 0)) || boxHit(s, HB.obstacle, ox, oy)) return true;
+    if ((s.drawn && preciseHit(s, HB.obstacle, ox, oy, 0)) || boxHit(s, HB.obstacle, ox, oy)) return 'hard';
   }
   // HQs: no hit-direction factor.
   for (const h of g.hqs) {
@@ -56,7 +57,7 @@ function collide(g: Game, s: Shell): boolean {
         h.status = 1;
         h.timer = 6;
       }
-      return true;
+      return 'armor';
     }
   }
   if (s.owner === 1) {
@@ -71,7 +72,7 @@ function collide(g: Game, s: Shell): boolean {
           g.addScore(500);
           g.flash();
         }
-        return true;
+        return 'armor';
       }
     }
     for (const e of g.blitz) {
@@ -85,7 +86,7 @@ function collide(g: Game, s: Shell): boolean {
           g.addScore(1000);
           g.flash();
         }
-        return true;
+        return 'armor';
       }
     }
     for (const e of g.pike) {
@@ -99,20 +100,20 @@ function collide(g: Game, s: Shell): boolean {
           g.addScore(1500);
           g.flash();
         }
-        return true;
+        return 'armor';
       }
     }
-    return false;
+    return null;
   }
   // Enemy shell against the player.
   const p = g.player;
-  if (p.status === PL_DOCKING) return false;
+  if (p.status === PL_DOCKING) return null;
   if (boxHit(s, HB.player, p.x, p.y)) {
     if (p.status === PL_NORMAL || g.invincible) playerHit(g, damageOf(s), s);
     else g.flash();
-    return true;
+    return 'player';
   }
-  return false;
+  return null;
 }
 
 export function shellsUpdate(g: Game): void {
@@ -125,10 +126,12 @@ export function shellsUpdate(g: Game): void {
     }
     s.x += s.vx * K;
     s.y += s.vy * K;
-    if (collide(g, s)) {
+    const hit = collide(g, s);
+    if (hit) {
       s.impact = true;
       s.impactT = 0;
       g.playSound(SOUND_HIT);
+      spawnImpactFx(g, s.x, s.y, hit);
       continue;
     }
     s.life -= K;

@@ -10,8 +10,11 @@ import { initRound, gameStep, StepResult } from './round';
 import { playerTurretInput } from './player';
 import { drawGame } from '../render/gameRender';
 import { Beep } from '../audio/beep';
+import { parseFxPreset, spawnImpactFx } from './effects';
+import { cos256, sin256 } from '../core/angle';
 
 const CONTROLS_GUIDE = '↑↓←→: MOVE   Z/X: TURRET   SPACE: FIRE';
+const FX_TEST_PERIOD = 48;
 const COPYRIGHT = 'COPYRIGHT(C) 1989-2026 TAKESHI INOUE';
 const PAUSE_MSG = 'PAUSED';
 /** Centered on the 80-column text screen, on the original STOPPED row. */
@@ -25,14 +28,19 @@ export class GameScene implements Scene {
   private debug: boolean;
   /** Debug: input bits forced on every step (?hold=N). */
   private hold = 0;
+  /** Debug: spawn impact effects ahead of the player every FX_TEST_PERIOD steps (?fxtest=1). */
+  private fxTest = false;
+  private fxTestCount = 0;
 
   constructor(private input: Input) {
     const q = new URLSearchParams(location.search);
     this.debug = q.get('debug') === '1';
+    this.g.fxPreset = parseFxPreset(q.get('fx'));
     input.onAnyKey(() => this.beep.unlock());
     this.startDemo();
     if (this.debug) {
       this.hold = Number(q.get('hold') ?? 0);
+      this.fxTest = q.get('fxtest') === '1';
       if (q.get('start') === '1') this.startGame();
     }
   }
@@ -104,6 +112,18 @@ export class GameScene implements Scene {
     });
     const res = gameStep(g, bits);
     if (res !== StepResult.Continue) this.finishRound(res);
+    if (this.fxTest) this.spawnTestImpact();
+  }
+
+  /** Alternate armor and hard impacts 1200 units in front of the view. */
+  private spawnTestImpact(): void {
+    if (this.fxTestCount++ % FX_TEST_PERIOD !== 0) return;
+    const g = this.g;
+    const p = g.player;
+    const x = p.x + cos256(p.viewAngle) * 1200;
+    const y = p.y + sin256(p.viewAngle) * 1200;
+    const kind = (this.fxTestCount / FX_TEST_PERIOD) & 1 ? 'hard' : 'armor';
+    spawnImpactFx(g, x, y, kind);
   }
 
   private finishRound(res: StepResult): void {

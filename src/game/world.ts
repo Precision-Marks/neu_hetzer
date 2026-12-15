@@ -10,6 +10,7 @@ import { sin256, cos256 } from '../core/angle';
 import { Camera } from '../render/view3d';
 import { TextScreen } from './textScreen';
 import { TABLES } from '../data/data';
+import { FxPreset, type Effect } from './effects';
 
 export const SOUND_FIRE = 2;
 export const SOUND_HIT = 3;
@@ -152,6 +153,10 @@ export class Game {
   hqCount = 0;
   /** Spare-tank icons shown in the HUD (the original printed ' *' per spare life). */
   livesShown = 0;
+
+  /** Cosmetic impact effects (not in the original) and which set to use. */
+  effects: Effect[] = [];
+  fxPreset: FxPreset = FxPreset.StreaksDebris;
   linx: Linx[] = [];
   blitz: Tank[] = [];
   pike: Tank[] = [];

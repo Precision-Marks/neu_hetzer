@@ -73,6 +73,8 @@ Useful URL parameters while developing:
 | `&start=1` | Skip the demo and start a game |
 | `&hold=N` | Hold input bits N down (e.g. 17 = forward + fire) |
 | `&pre=N` | Run N steps before the first frame (for headless screenshots) |
+| `?fx=orig` | Use the original impact dots instead of the ricochet streaks and debris |
+| `&fxtest=1` | Spawn impact effects in front of the player every 48 steps |
 | `?viewer` | Model viewer |
 
 `npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` runs the game logic without a browser.
