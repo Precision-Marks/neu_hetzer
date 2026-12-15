@@ -59,6 +59,8 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 `main` にプッシュするたびに、[.github/workflows/deploy.yml](../.github/workflows/deploy.yml) がビルドして GitHub Pages（https://tinoue.github.io/neu_hetzer/）に公開する。
 
+アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。ビーコンのタグは [vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込むため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある。空にすると埋め込まれない。
+
 ### デバッグ用 URL パラメータ
 
 | パラメータ | 内容 |
