@@ -1,11 +1,26 @@
-// Keyboard state (plus keys held by the on-screen touch controls), mapped to the
-// original input bits.
+// Keyboard state (plus keys held by the on-screen touch controls and gamepads), mapped
+// to the original input bits.
 
 export const IN_FORWARD = 0x01;
 export const IN_BACK = 0x02;
 export const IN_LEFT = 0x04;
 export const IN_RIGHT = 0x08;
 export const IN_FIRE = 0x10;
+
+/** Stick deflection that counts as a pressed direction. */
+const AXIS_THRESHOLD = 0.5;
+
+/**
+ * Gamepad buttons in the standard mapping (https://w3c.github.io/gamepad/#remapping),
+ * as the keys they stand for.
+ */
+const PAD_BUTTONS: Array<[number, string]> = [
+  [12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], // D-pad
+  [4, 'KeyZ'], [5, 'KeyX'], // LB / RB: turret
+  [0, 'Space'], [7, 'Space'], // A / RT: fire
+  [9, 'Escape'], // START: pause
+  [1, 'Pad'], [2, 'Pad'], [3, 'Pad'], [6, 'Pad'], [8, 'Pad'], // others: no key (resume from pause)
+];
 
 const GAME_KEYS = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyX',
@@ -16,6 +31,8 @@ export class Input {
   private down = new Set<string>();
   /** Keys held by the on-screen touch controls (src/ui/touchControls.ts). */
   private virtualDown = new Set<string>();
+  /** Keys held on gamepads (pollGamepads). */
+  private padDown = new Set<string>();
   private pressedQueue: string[] = [];
   private listeners: Array<() => void> = [];
 
@@ -53,13 +70,34 @@ export class Input {
     this.virtualDown = next;
   }
 
+  /**
+   * Read the gamepads; call once per step. Buttons and sticks become keys, and newly
+   * held keys are queued as presses.
+   */
+  pollGamepads(): void {
+    const next = new Set<string>();
+    for (const pad of navigator.getGamepads?.() ?? []) {
+      if (!pad || !pad.connected) continue;
+      for (const [i, code] of PAD_BUTTONS) if (pad.buttons[i]?.pressed) next.add(code);
+      const [lx = 0, ly = 0, rx = 0] = pad.axes;
+      if (ly < -AXIS_THRESHOLD) next.add('ArrowUp');
+      if (ly > AXIS_THRESHOLD) next.add('ArrowDown');
+      if (lx < -AXIS_THRESHOLD) next.add('ArrowLeft');
+      if (lx > AXIS_THRESHOLD) next.add('ArrowRight');
+      if (rx < -AXIS_THRESHOLD) next.add('KeyZ');
+      if (rx > AXIS_THRESHOLD) next.add('KeyX');
+    }
+    for (const c of next) if (!this.padDown.has(c)) this.pressedQueue.push(c);
+    this.padDown = next;
+  }
+
   /** Queue a press without holding the key (touch buttons that act on the press only). */
   tap(code: string): void {
     this.pressedQueue.push(code);
   }
 
   isDown(code: string): boolean {
-    return this.down.has(code) || this.virtualDown.has(code);
+    return this.down.has(code) || this.virtualDown.has(code) || this.padDown.has(code);
   }
 
   /** Keys pressed since the last call (edge-triggered), in order. */

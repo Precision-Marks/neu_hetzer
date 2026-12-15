@@ -77,6 +77,7 @@ function frame(now: number): void {
   last = now;
   let steps = 0;
   while (acc >= STEP_SEC && steps < MAX_STEPS) {
+    input.pollGamepads();
     scene.update();
     acc -= STEP_SEC;
     steps++;

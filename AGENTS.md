@@ -28,7 +28,7 @@ There is no test suite. Check your work with the typecheck, the headless simulat
 src/main.ts              fixed 60 Hz accumulator loop → Scene.update() / draw()
 src/core/timing.ts       K = original frames per 60 Hz step (≈0.188)
 src/core/angle.ts        256-step angles: sin256, cos256, atan256, turnToward
-src/core/input.ts        keys → original input bits (IN_FORWARD … IN_FIRE)
+src/core/input.ts        keys, touch and gamepads → original input bits (IN_FORWARD … IN_FIRE)
 src/game/gameScene.ts    flow: demo ⇄ play, pause, round results
 src/game/round.ts        initRound + gameStep (update order matches the original loop)
 src/game/world.ts        Game state, Player, collision helpers, wrap16 / wrapRel, mulBig

@@ -40,9 +40,11 @@ You get an extra tank at 10,000 points and then every 100,000 points.
 | Space | Fire (and start the game) |
 | Esc | Pause; press any key to resume |
 
+A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for the turret, A or RT to fire, START to pause.
+
 On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right. A finger can slide without lifting, from forward to reverse on the stick or from one button to another. Hold the phone upright (game on top, controls below) or sideways. The game goes full screen at your first touch where the browser allows it (Android). Add the page to your home screen to play it full screen, offline too.
 
-Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then. On an iPhone in silent mode there is no sound. The high score is kept in your browser's local storage.
+Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then; gamepad buttons alone do not count. On an iPhone in silent mode there is no sound. The high score is kept in your browser's local storage.
 
 ## Faithful, with a few changes
 

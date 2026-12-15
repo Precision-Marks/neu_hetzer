@@ -33,6 +33,8 @@ npm run dev
 | Space | 砲弾発射 |
 | Esc | 一時停止（`PAUSED` を表示。何かキーを押すと再開） |
 
+ゲームパッド（十字キー / 左スティック = 移動、LB / RB / 右スティック = 砲塔、A / RT = 発射、START = 一時停止）でも操作できる。
+
 スマートフォン・タブレットでは画面上にコントローラーが出る（左: スティック、右: `◁` `▷` 砲塔、`FIRE` 発射、`II` 一時停止）。詳細は [changes.md](changes.md) の 2.1。
 
 効果音は WebAudio で元のビープ音を再現している。ブラウザの自動再生制限のため、最初にキーを押したとき（タッチ画面では最初に指を離したとき）から鳴る。
@@ -72,6 +74,7 @@ npm run dev
 
 - 画面の配置: ヘッドレス Chrome はウィンドウ幅に下限（約 500px）があるので、縦持ちの幅（390px など）は、その大きさの iframe に `?touch=1` のページを入れて撮る。
 - タッチ操作: Chrome DevTools Protocol の `Emulation.setTouchEmulationEnabled` と `Input.dispatchTouchEvent` で指の動きを送り、`?debug=1` のタイトルバーの状態（速度 `v`、砲塔 `view`、砲弾数）で確かめる。ページ内で `import('/src/ui/touchControls.ts')` して `computeLayout` を呼ぶと、ボタンの座標が得られる。
+- ゲームパッド: ヘッドレス Chrome では、ページ内で `navigator.getGamepads` を偽のパッドを返す関数に差し替えて確かめる（`Input.pollGamepads` が毎ステップ呼ぶ）。
 - PWA: Service Worker は本番ビルドでだけ登録する（`npm run build && npm run preview` で確認）。アイコンは `python3 tools/make_icons.py`（Pillow が必要）で `public/icons/` に作る。
 
 ## ディレクトリ構成
