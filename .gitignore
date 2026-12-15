@@ -5,3 +5,4 @@ analysis/capture/
 .DS_Store
 __pycache__/
 analysis/ghidra_out/headless.log
+org/

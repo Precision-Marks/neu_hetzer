@@ -1,98 +1,112 @@
 # NEU HETZER
 
-PC-9801 版 3D ワイヤフレーム戦車ゲーム **HETZER**（井上 健, Turbo C + BGI）を、ブラウザ（Chrome 想定）向けにリニューアルするプロジェクト。
+**A browser revival of _HETZER_, a 3D wireframe hover-tank game for the NEC PC-9801 (1989).**
 
-現在は **Step 1: ほぼそのままの移植**。元の C ソースは残っていないため、`org/HETZER.EXE` を逆アセンブル・逆コンパイルして解析し、その結果をもとに TypeScript で再実装している。
+The original C source was lost long ago, so the game was rebuilt from its own executable: the DOS binary was unpacked, disassembled and decompiled, and its logic, models and tables were ported to TypeScript. The result plays like the original and looks like a vector-scan arcade monitor.
 
-- ベクタースキャンモニタ風の描画（緑の単色、グロー、残光、奥行きで輝度を変える）
-- 文字はベクター描画のストロークフォント
-- 角度や三角関数は元の 8/16bit 最適化をやめて高精度で計算する。ゲームバランスは元の値を保つ
-- 元は約 11.3fps（56.42Hz VSYNC の 5 フレームごと）で動いていた。これを 60Hz 固定ステップに換算して動かす
+### ▶ [Play in your browser](https://tinoue.github.io/neu_hetzer/)
 
-## 遊び方
+<p align="center">
+  <img src="docs/images/title.png" width="48%" alt="NEU HETZER title screen">
+  <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER gameplay">
+</p>
+
+## The mission
+
+You command HETZER, a light, fast hover tank built to strike deep behind enemy lines together with an airborne unit. A friendly jet helicopter drops you into the combat zone. Destroy every enemy headquarters while fighting off its defenders, then dock with the helicopter to get out.
+
+- **LINX**: fast scout cars. They patrol around their HQ and report your position.
+- **BLITZ**: medium tanks sent out by an alerted HQ.
+- **PIKE**: heavy tanks with an independent turret. They show up more as your level rises.
+- **HQ**: the target. An HQ that spots you keeps sending out tanks.
+
+Armor matters. A hit from behind does double damage and a hit from the side does 1.5×, for you and for the enemy alike. Hits can also damage your engine, rudder, turret or gun. Wipe out every defender before docking to double your mission bonus.
+
+| | Points |
+|---|---|
+| LINX / BLITZ / PIKE | 500 / 1,000 / 1,500 |
+| HQ | 2,000 |
+| Mission bonus | 500 × mission number (× 2 if no enemy is left) |
+
+You get an extra tank at 10,000 points and then every 100,000 points.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| ↑ / ↓ | Forward / reverse |
+| ← / → | Turn the hull |
+| Z / X | Turn the turret |
+| Space | Fire (and start the game) |
+| Esc | Pause; press any key to resume |
+
+You need a desktop browser and a keyboard; Chrome is the recommended browser. Browsers keep pages silent until you press a key, so the sound starts with your first key press. The high score is kept in your browser's local storage.
+
+## Faithful, with a few changes
+
+The game logic follows the original closely, and the speeds, AI and scoring match the 1989 release:
+
+- The original ran at about 11.3 fps. NEU HETZER runs a fixed 60 Hz step, with every speed, timer and turn rate converted so the game plays at the original pace.
+- The original used lookup tables for angles and trigonometry. NEU HETZER computes them in floating point, but keeps the speed quantization that shapes the game's balance.
+- The original drew raster lines on the PC-9801. NEU HETZER draws vector-scan style graphics instead: green phosphor, glow, persistence and depth-based brightness, with a stroke font.
+
+Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
+
+## Development
+
+You need Node.js 22 or later.
 
 ```sh
 npm install
-npm run dev
+npm run dev        # dev server at http://localhost:5173/
+npm run build      # type check + production build into dist/
+npm run typecheck
 ```
 
-ブラウザで http://localhost:5173/ を開く。デモ画面でスペースを押すとゲームが始まる。
+The build uses relative paths, so `dist/` can be served from any static host. Every push to `main` is built and deployed to GitHub Pages by [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
-### キー操作
+Useful URL parameters while developing:
 
-| キー | 動作 |
+| Parameter | What it does |
 |---|---|
-| ↑ / ↓ | 前進 / 後退 |
-| ← / → | 車体の左旋回 / 右旋回 |
-| Z / X | 砲塔の左旋回 / 右旋回 |
-| Space | 砲弾発射 |
-| Esc | 一時停止（`PAUSED` を表示。何かキーを押すと再開） |
+| `?debug=1` | Debug keys: C = clear the round, U = toggle invincibility |
+| `&start=1` | Skip the demo and start a game |
+| `&hold=N` | Hold input bits N down (e.g. 17 = forward + fire) |
+| `&pre=N` | Run N steps before the first frame (for headless screenshots) |
+| `?viewer` | Model viewer |
 
-効果音は WebAudio で元のビープ音を再現している。ブラウザの自動再生制限のため、最初にキーを押したときから鳴る。
-
-### ゲームの目的
-
-ホバータンク「ヘッツアー」で敵の防衛部隊（LINX / BLITZ / PIKE）を排除し、すべての敵司令部（HQ）を破壊する。そのあと味方のジェットヘリとドッキングして戦域を離脱する。詳細は元のマニュアル `org/HETZER.TXT`（Shift_JIS）を参照。
-
-ハイスコアは localStorage（キー `neu_hetzer_hiscore`）に保存される。
-
-## 開発
-
-| コマンド | 内容 |
-|---|---|
-| `npm run dev` | 開発サーバ（Vite） |
-| `npm run build` | 型チェックのあと `dist/` に出力（`base: './'` なので静的ホスティングでそのまま動く） |
-| `npm run preview` | ビルド結果を確認する |
-| `npm run typecheck` | 型チェックだけを行う |
-| `npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` | ブラウザなしでゲームロジックを走らせ、状態を表示する |
-
-### デバッグ用 URL パラメータ
-
-| パラメータ | 内容 |
-|---|---|
-| `?debug=1` | デバッグキーを有効にする（C = ラウンドクリア、U = 無敵トグル）。タイトルバーに内部状態を表示する |
-| `&start=1` | デモを飛ばしてゲームを開始する |
-| `&hold=N` | 入力ビット N を常に押した状態にする（例: 17 = 前進＋発射） |
-| `&pre=N` | 最初の描画前に N ステップ進める。ヘッドレス Chrome でスクリーンショットを撮るときに使う |
-| `?viewer` | モデルビューア（`&m=モデル番号&h=向き`。矢印キーでモデルと距離を切り替える） |
-
-例: `http://localhost:5173/?debug=1&start=1&hold=17&pre=900`
-
-## ディレクトリ構成
+`npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` runs the game logic without a browser.
 
 ```
-docs/
-  plan.md            全体の方針（Step 1 の要件）
-  analysis.md        EXE 解析結果の仕様書（座標系、敵 AI、テーブル類など）
-  implementation.md  Step 1 の実装方針と作業計画
-  changes.md         オリジナルからの変更点
-org/                 オリジナルの HETZER.EXE とマニュアル HETZER.TXT
 src/
-  main.ts            60Hz 固定ステップのメインループ
-  core/              時間換算(K)、256 分割角度、入力、Turbo C 互換乱数
-  render/            ベクター描画、ストロークフォント、3D 投影、ゲーム画面描画
-  game/              ゲームロジック（自車、ヘリ、敵、砲弾、ラウンド進行、テキスト画面）
-  audio/             ビープ音（8253 タイマーの分周値を再現）
-  data/              EXE から抽出したモデルとテーブル
-  debug/             モデルビューア
-tools/simulate.ts    ヘッドレスシミュレータ
-analysis/            EXE 解析用のツールと中間生成物
+  core/     timing (60 Hz conversion), 256-step angles, input, Turbo C compatible RNG
+  game/     player, helicopter, enemies, shells, rounds, 80x25 text screen
+  render/   vector-scan renderer, stroke font, 3D projection, HUD
+  audio/    PC-98 beeper emulation with WebAudio
+  data/     models and tables extracted from the original executable
+analysis/   reverse-engineering scripts (Ghidra, data extraction, DOSBox-X config)
+docs/       design notes, written in Japanese
 ```
 
-## EXE 解析
+### Documents (Japanese)
 
-詳細は `docs/analysis.md`。手順の概略は次のとおり。
+- [docs/development.md](docs/development.md): development notes and the reverse-engineering workflow
+- [docs/analysis.md](docs/analysis.md): specification of the original, recovered from the executable
+- [docs/implementation.md](docs/implementation.md): design of the port
+- [docs/changes.md](docs/changes.md): every intentional change from the original
 
-1. `deark -m diet org/HETZER.EXE` で DIET 圧縮を展開し、`analysis/hetzer.000.exe` を得る。
-2. Ghidra（headless、JDK 25 が必要）で逆コンパイルする。`analysis/run_ghidra.sh` を実行すると、`names.txt` の関数名・変数名を当てたうえで `analysis/ghidra_out/` に C コードを出力する。
-3. `analysis/extract_data.py` で、データセグメントからモデルとテーブルを `analysis/data/hetzer_data.json` に抽出する。`src/data/hetzer_data.json` はこのファイルのコピー。
-4. 原作の動作確認には DOSBox-X（PC-98 モード）を使う。設定は `analysis/dosbox-pc98.conf`。
+If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the project's rules.
 
-## 原作との違い（Step 1）
+## 日本語
 
-原作から意図的に変えた点（操作、表示、メッセージ、演出のタイミングなど）は [docs/changes.md](docs/changes.md) にまとめている。主なものは次のとおり。
+NEU HETZER は、1989 年に PC-9801 向けに作った 3D ワイヤフレーム戦車ゲーム「HETZER」を、ブラウザで遊べるように復刻したものです。
 
-- 60fps で動かすため、速度・タイマー・旋回量などの定数をすべて換算している
-- 操作は ↑↓←→ で移動、Z / X で砲塔旋回。Shift トグル、バトルゾーン / ステラー7 操作モード、一時停止メニューは廃止した
-- ベクタースキャン風の描画とストロークフォント。画面中央のメッセージと砲弾は白で表示する
-- 一部のメッセージの英語を見直した（`PREPARE FOR SKYHOOK` など）
+C のソースは残っていなかったので、実行ファイルを逆アセンブル・逆コンパイルし、ゲームロジック・モデル・各種テーブルを TypeScript に移植しました。ゲームの中身は原作に忠実です。表示はベクタースキャンモニタ風にしました。
+
+- **遊ぶ**: https://tinoue.github.io/neu_hetzer/
+- **操作**: ↑↓ で前進・後退、←→ で車体の旋回、Z / X で砲塔の旋回、スペースで発射、Esc で一時停止
+- **資料**: 開発メモ、原作の解析結果、原作からの変更点は [docs/](docs/) にあります
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright (C) 1989-2026 Takeshi Inoue.
