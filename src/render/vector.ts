@@ -41,6 +41,8 @@ export interface VectorStyle {
   glowGain: number;
   /** Fraction of the previous frame kept each frame (0 = none). */
   persistence: number;
+  /** Diameter of a beam dwell spot (vertex), in beam widths. */
+  dwellSize: number;
 }
 
 export const DEFAULT_STYLE: VectorStyle = {
@@ -48,6 +50,7 @@ export const DEFAULT_STYLE: VectorStyle = {
   glowRadius: 3.5,
   glowGain: 1.1,
   persistence: 0.35,
+  dwellSize: 1.25,
 };
 
 export class VectorRenderer {
@@ -65,6 +68,8 @@ export class VectorRenderer {
 
   // Segment buckets: index = color * LEVELS + level, each a flat [x1,y1,x2,y2,...] list.
   private buckets: number[][] = [];
+  // Dwell-spot buckets, indexed the same way, each a flat [x,y,...] list.
+  private spots: number[][] = [];
 
   // Uniform scale and offset applied to submitted coordinates (see setTransform).
   private tk = 1;
@@ -83,7 +88,10 @@ export class VectorRenderer {
     this.ctx = canvas.getContext('2d')!;
     this.beamCtx = this.beam.getContext('2d')!;
     this.glowCtx = this.glow.getContext('2d')!;
-    for (let i = 0; i < 2 * LEVELS; i++) this.buckets.push([]);
+    for (let i = 0; i < 2 * LEVELS; i++) {
+      this.buckets.push([]);
+      this.spots.push([]);
+    }
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -131,6 +139,16 @@ export class VectorRenderer {
     const b = this.buckets[color * LEVELS + level];
     const { tk, tx, ty } = this;
     b.push(x1 * tk + tx, y1 * tk + ty, x2 * tk + tx, y2 * tk + ty);
+  }
+
+  /**
+   * Bright spot where the beam dwells (a stroke's start, end or corner) or crosses itself,
+   * added over the lines like on a vector monitor. brightness: 0..1, added to the line's.
+   */
+  vertex(x: number, y: number, brightness = 1, color: Color = Color.Green): void {
+    if (brightness <= 0) return;
+    const level = Math.min(LEVELS - 1, Math.max(0, Math.round(brightness * (LEVELS - 1))));
+    this.spots[color * LEVELS + level].push(x * this.tk + this.tx, y * this.tk + this.ty);
   }
 
   rect(x1: number, y1: number, x2: number, y2: number, brightness = 1, color: Color = Color.Green): void {
@@ -205,6 +223,27 @@ export class VectorRenderer {
     }
     ctx.globalAlpha = 1;
     ctx.drawImage(this.beam, 0, 0);
+
+    // 4. Dwell spots, added after the glow so that they brighten the beam only and do not
+    // swell the glow (which would saturate the green toward white). One fill per bucket.
+    ctx.setTransform(s, 0, 0, s, this.offX, this.offY);
+    const rad = (style.beamWidth * style.dwellSize) / 2;
+    for (let c = 0; c < 2; c++) {
+      const [r, g, bl] = PALETTE[c];
+      for (let lv = 0; lv < LEVELS; lv++) {
+        const pts = this.spots[c * LEVELS + lv];
+        if (pts.length === 0) continue;
+        ctx.fillStyle = `rgba(${r},${g},${bl},${(lv + 1) / LEVELS})`;
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i += 2) {
+          ctx.moveTo(pts[i] + rad, pts[i + 1]);
+          ctx.arc(pts[i], pts[i + 1], rad, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        pts.length = 0;
+      }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
   }
 }

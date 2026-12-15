@@ -6,6 +6,8 @@ import { Color } from './vector';
 /** Anything that takes line segments (the VectorRenderer, the touch-control overlay). */
 export interface LineSink {
   line(x1: number, y1: number, x2: number, y2: number, brightness?: number, color?: Color): void;
+  /** Optional bright spot where the beam dwells or crosses itself. */
+  vertex?(x: number, y: number, brightness?: number, color?: Color): void;
 }
 
 const GLYPHS: Record<string, string> = {
@@ -74,17 +76,66 @@ const GLYPHS: Record<string, string> = {
 };
 
 type Polyline = number[]; // flat x,y list
-const COMPILED = new Map<string, Polyline[]>();
+/** Point where a vector beam would glow brighter: [x, y, relative brightness]. */
+type HotPoint = [number, number, number];
+
+// On a vector monitor the beam lingers where a stroke starts and ends and where it turns,
+// and lines that cross are drawn twice; those points light up brighter. Strokes are drawn
+// at FONT_BASE of the requested brightness, and a hot point adds up to the rest, so the
+// brightest points reach the full brightness and never go past the phosphor color.
+export const FONT_BASE = 0.7;
+const END_WEIGHT = 1;
+const CORNER_WEIGHT = 0.6;
+const CROSS_WEIGHT = 0.6;
+
+/** Stroke ends, corners and crossings of a glyph (computed once, at load time). */
+function hotPoints(polylines: Polyline[]): HotPoint[] {
+  const pts = new Map<string, HotPoint>();
+  const add = (x: number, y: number, w: number): void => {
+    const k = `${x.toFixed(3)},${y.toFixed(3)}`;
+    const p = pts.get(k);
+    if (!p || p[2] < w) pts.set(k, [x, y, w]);
+  };
+  const segs: number[][] = [];
+  for (const pl of polylines) {
+    const n = pl.length / 2;
+    // A closed outline ('O', '0') has no visible start, so it is all corners.
+    const closed = n > 2 && pl[0] === pl[pl.length - 2] && pl[1] === pl[pl.length - 1];
+    for (let i = 0; i < n; i++) {
+      const end = !closed && (i === 0 || i === n - 1);
+      add(pl[2 * i], pl[2 * i + 1], end ? END_WEIGHT : CORNER_WEIGHT);
+      if (i > 0) segs.push([pl[2 * i - 2], pl[2 * i - 1], pl[2 * i], pl[2 * i + 1]]);
+    }
+  }
+  for (let i = 0; i < segs.length; i++) {
+    for (let j = i + 1; j < segs.length; j++) {
+      const [ax, ay, bx, by] = segs[i];
+      const [cx, cy, dx, dy] = segs[j];
+      const den = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+      if (den === 0) continue; // parallel
+      const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / den;
+      const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / den;
+      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      add(ax + (bx - ax) * t, ay + (by - ay) * t, CROSS_WEIGHT);
+    }
+  }
+  return [...pts.values()];
+}
+
+interface Glyph {
+  lines: Polyline[];
+  hot: HotPoint[];
+}
+
+const COMPILED = new Map<string, Glyph>();
 for (const [ch, def] of Object.entries(GLYPHS)) {
-  COMPILED.set(
-    ch,
-    def.split(';').map((pl) =>
-      pl
-        .trim()
-        .split(/\s+/)
-        .flatMap((p) => p.split(',').map(Number)),
-    ),
+  const lines = def.split(';').map((pl) =>
+    pl
+      .trim()
+      .split(/\s+/)
+      .flatMap((p) => p.split(',').map(Number)),
   );
+  COMPILED.set(ch, { lines, hot: hotPoints(lines) });
 }
 
 /** Text cell of the original PC-98 text screen. */
@@ -111,16 +162,21 @@ export function drawText(
   for (const ch of text.toUpperCase()) {
     const glyph = COMPILED.get(ch);
     if (glyph) {
-      for (const pl of glyph) {
+      for (const pl of glyph.lines) {
         for (let i = 0; i + 3 < pl.length; i += 2) {
           r.line(
             cx + (OX + pl[i] * GX) * scale,
             y + (OY + pl[i + 1] * GY) * scale,
             cx + (OX + pl[i + 2] * GX) * scale,
             y + (OY + pl[i + 3] * GY) * scale,
-            brightness,
+            brightness * FONT_BASE,
             color,
           );
+        }
+      }
+      if (r.vertex) {
+        for (const [px, py, w] of glyph.hot) {
+          r.vertex(cx + (OX + px * GX) * scale, y + (OY + py * GY) * scale, brightness * (1 - FONT_BASE) * w, color);
         }
       }
     }
