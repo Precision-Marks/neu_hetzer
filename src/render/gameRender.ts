@@ -1,0 +1,231 @@
+// Draws the game screen from the Game state: 3D view, radar, sight and HUD.
+
+import { VectorRenderer, Color } from './vector';
+import { VIEW, drawModel, project, type Model } from './view3d';
+import { cos256, sin256, wrap256 } from '../core/angle';
+import { MODELS, TABLES } from '../data/data';
+import { Game, PL_DESTROYED } from '../game/world';
+import { DRAW_DIST } from '../game/enemies';
+import { heliHeight } from '../game/heli';
+
+const MOUNTAIN_Y = (() => {
+  const h = [0x100];
+  for (const s of TABLES.mountain_steps) h.push(h[h.length - 1] + 8 * s);
+  return h; // 129 entries, periodic (h[128] == h[0])
+})();
+
+export function drawGame(r: VectorRenderer, g: Game): void {
+  const cam = g.cam;
+  cam.viewAngle = g.player.viewAngle;
+  cam.heightOffset = g.camHeight / 4;
+  cam.update();
+
+  // Frames: 3D view and radar.
+  r.rect(0x3f, 0x7f, 0x240, 399, 0.85);
+  r.rect(0x100, 0, 0x17f, 0x7f, 0.85);
+
+  drawMountains(r, g);
+  drawObjects(r, g);
+  drawRadar(r, g);
+  drawVelocityMarker(r, g);
+  drawSight(r, g);
+  if (g.player.status === PL_DESTROYED) drawCracks(r, g);
+
+  g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
+  g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
+  g.text.draw(r);
+  r.flashLevel = g.flashTimer / 10;
+}
+
+function drawMountains(r: VectorRenderer, g: Game): void {
+  const p0 = wrap256(-g.player.viewAngle) / 2; // profile index at the left edge
+  const yAt = (p: number): number => {
+    const i = Math.floor(p);
+    const f = p - i;
+    const a = MOUNTAIN_Y[((i % 128) + 128) % 128];
+    const b = MOUNTAIN_Y[((i % 128) + 128) % 128 + 1];
+    return a + (b - a) * f;
+  };
+  const xAt = (p: number): number => VIEW.left + (p - p0) * 16;
+  let px = p0;
+  let x1 = xAt(px);
+  let y1 = yAt(px);
+  const end = p0 + 32;
+  for (let p = Math.floor(p0) + 1; ; p++) {
+    const pn = Math.min(p, end);
+    const x2 = xAt(pn);
+    const y2 = yAt(pn);
+    r.line(x1, y1, x2, y2, 0.55);
+    x1 = x2;
+    y1 = y2;
+    px = pn;
+    if (pn >= end) break;
+  }
+}
+
+function drawObjects(r: VectorRenderer, g: Game): void {
+  const cam = g.cam;
+  const rel = (o: { x: number; y: number }): [number, number] => [g.relX(o.x), g.relY(o.y)];
+  const near = (rx: number, ry: number): boolean => Math.max(Math.abs(rx), Math.abs(ry)) < DRAW_DIST;
+
+  for (const o of g.obstacles) {
+    const [rx, ry] = g.obstacleRel(o);
+    drawModel(r, cam, MODELS.obstacle, rx, ry, 0);
+  }
+  for (const h of g.hqs) {
+    if (h.status === 0) continue;
+    const [rx, ry] = rel(h);
+    if (!near(rx, ry)) continue;
+    if (h.status > 1) drawModel(r, cam, MODELS.hqAntenna, rx, ry, h.antenna);
+    drawModel(r, cam, MODELS.hqBase, rx, ry, 0xc0);
+  }
+  for (const e of g.blitz) {
+    const [rx, ry] = rel(e);
+    if (near(rx, ry)) drawModel(r, cam, MODELS.blitz, rx, ry, e.angle);
+  }
+  for (const e of g.linx) {
+    const [rx, ry] = rel(e);
+    if (near(rx, ry)) drawModel(r, cam, MODELS.linx, rx, ry, e.angle);
+  }
+  for (const e of g.pike) {
+    const [rx, ry] = rel(e);
+    if (!near(rx, ry)) continue;
+    drawModel(r, cam, MODELS.pikeHull, rx, ry, e.angle);
+    drawModel(r, cam, MODELS.pikeTurret, rx, ry, e.turret);
+  }
+  const h = g.heli;
+  if (h.state === 2 || h.state === 3) {
+    drawModel(r, cam, MODELS.heli, h.x, h.y, h.angle, { yOffset: heliHeight(g) });
+    g.radar.push({ x: h.x, y: h.y });
+  }
+  const frame = g.frame;
+  for (const s of g.shells) {
+    const [rx, ry] = rel(s);
+    if (s.impact) drawImpact(r, g, rx, ry, Math.min(3, Math.floor(s.impactT)));
+    else drawModel(r, cam, MODELS.shellFrames[frame & 3], rx, ry, s.angle);
+  }
+  for (const e of g.explosions) drawExplosion(r, g, e);
+}
+
+/** Shell impact sparks (original 2eca): white points at the shell's depth. */
+function drawImpact(r: VectorRenderer, g: Game, rx: number, ry: number, set: number): void {
+  const cam = g.cam;
+  const dep = Math.max(256, cam.depth(rx, ry));
+  const lat = cam.lateral(rx, ry);
+  for (const [px, py] of TABLES.impact_particles[set]) {
+    for (const sgn of [1, -1]) {
+      const pt = project(lat + sgn * px * 8, py * 8, dep);
+      if (pt && pt.sx >= VIEW.left && pt.sx <= VIEW.right && pt.sy >= VIEW.top && pt.sy <= VIEW.bottom) {
+        r.dot(pt.sx, pt.sy, 1.5, 1, Color.White);
+      }
+    }
+  }
+}
+
+/** Explosion debris: 8 pieces flying out on parabolas (original 432b). */
+function drawExplosion(r: VectorRenderer, g: Game, e: { x: number; y: number; angle: number; t: number; height: number }): void {
+  const n = e.t + 1;
+  const h = n * 0x78;
+  const q = n * 0x3c * cos256(0x20);
+  const hgt1 = (n * 0x140 - 0x14 * n * n + 4 + e.height) / 4;
+  const hgt2 = (n * 800 - 50 * n * n + 4 + e.height) / 4;
+  const f = g.frame;
+  const f2 = Math.floor(g.frames / 2);
+  const fr = MODELS.debrisFrames;
+  const rx = g.relX(e.x);
+  const ry = g.relY(e.y);
+  const pieces: Array<[number, number, number, number, Model]> = [
+    [h, 0, 0x00, hgt1, fr[f2 & 3]],
+    [-h, 0, 0x20, hgt1, fr[f2 & 3]],
+    [q, q, 0x40, hgt2, fr[(f + 1) & 3]],
+    [-q, -q, 0x60, hgt2, fr[(f + 1) & 3]],
+    [0, h, 0x80, hgt1, fr[(f2 + 2) & 3]],
+    [0, -h, 0xa0, hgt1, fr[(f2 + 2) & 3]],
+    [-q, q, -0x40, hgt2, fr[(f + 3) & 3]],
+    [q, -q, -0x20, hgt2, fr[(f + 3) & 3]],
+  ];
+  for (const [dx, dy, da, hy, m] of pieces) {
+    drawModel(r, g.cam, m, rx + dx, ry + dy, e.angle + da, { yOffset: hy });
+  }
+}
+
+function drawRadar(r: VectorRenderer, g: Game): void {
+  const p = g.player;
+  // View fan: turret direction +-45 deg, relative to the hull (hull = up).
+  const relView = p.viewAngle - p.hullAngle;
+  for (const off of [0x20, -0x20]) {
+    const th = relView + off;
+    const dx = -sin256(th);
+    const dy = -cos256(th);
+    const s = 63.5 / Math.max(Math.abs(dx), Math.abs(dy));
+    r.line(0x140, 0x40, 0x140 + dx * s, 0x40 + dy * s, 0.8);
+  }
+  const b = p.hullAngle - 0x40;
+  const cb = cos256(b);
+  const sb = sin256(b);
+  for (const d of g.radar) {
+    const u = cb * d.x + sb * d.y;
+    const v = -sb * d.x + cb * d.y;
+    const sx = (u + 0x2000) / 0x80;
+    const sy = (0x1fff - v) / 0x80;
+    if (sx > 0 && sx < 0x7f && sy > 0 && sy < 0x7f) r.dot(0x100 + sx + 0.5, sy + 0.5, 2, 1, Color.White);
+  }
+}
+
+/** '^' / 'v' marker showing the drift direction (original 2006). */
+function drawVelocityMarker(r: VectorRenderer, g: Game): void {
+  const p = g.player;
+  const b = wrap256(p.velAngle - p.viewAngle);
+  const forward = b < 0x40 || b > 0xc0;
+  const tan128 = (a: number): number => 128 * Math.tan((a * Math.PI * 2) / 256);
+  let u: number;
+  if (b < 0x20) u = -tan128(b);
+  else if (b < 0x40) u = -128;
+  else if (b < 0x60) u = 127;
+  else if (b < 0x80) u = tan128(0x80 - b);
+  else if (b < 0xa0) u = -tan128(b - 0x80);
+  else if (b < 0xc0) u = -128;
+  else if (b < 0xe1) u = 127;
+  else u = tan128(0x100 - b);
+  u = Math.max(-128, Math.min(127, u));
+  if ((u <= -128 || u >= 127) && (g.frame & 1)) return; // blink at the edge
+  const sx = (x: number): number => (Math.max(-128, Math.min(127, x)) + 128) * 2 + 64;
+  const sy = (y: number): number => (63 - y) * 2 + 128;
+  const yTip = forward ? 0x2b : 0x27;
+  const yBase = forward ? 0x27 : 0x2b;
+  r.line(sx(u - 2), sy(yBase), sx(u), sy(yTip), 1, Color.White);
+  r.line(sx(u), sy(yTip), sx(u + 2), sy(yBase), 1, Color.White);
+}
+
+/** Gun sight and turret-direction arrow (original 218c). Blinks while reloading. */
+function drawSight(r: VectorRenderer, g: Game): void {
+  const p = g.player;
+  if (!p.sightOn) return;
+  if (Math.ceil(p.reloadCnt) & 1) return;
+  const arrowColor = p.turretTurning ? Color.White : Color.Green;
+  if (p.turretDir === 0) {
+    r.line(0x128, 0xd0, 0x134, 0xcc, 1, arrowColor);
+    r.line(0x128, 0xd0, 0x134, 0xd4, 1, arrowColor);
+  } else {
+    r.line(0x158, 0xd0, 0x14c, 0xcc, 1, arrowColor);
+    r.line(0x158, 0xd0, 0x14c, 0xd4, 1, arrowColor);
+  }
+  const c = g.inSight ? Color.White : Color.Green;
+  const lines = [
+    [0x128, 0x11c, 0x158, 0x11c], [0x128, 0xd8, 0x158, 0xd8],
+    [0x140, 0xc6, 0x140, 0xd8], [0x140, 0x12e, 0x140, 0x11c],
+    [0x128, 0xd8, 0x128, 0xe0], [0x158, 0xd8, 0x158, 0xe0],
+    [0x128, 0x11c, 0x128, 0x114], [0x158, 0x11c, 0x158, 0x114],
+  ];
+  for (const [x1, y1, x2, y2] of lines) r.line(x1, y1, x2, y2, 1, c);
+}
+
+/** Cockpit cracks while destroyed (original 08ed): 4 more lines per frame, 16 in total. */
+function drawCracks(r: VectorRenderer, g: Game): void {
+  const n = Math.min(15, Math.floor(g.player.counter) * 4);
+  for (let i = 0; i <= n; i++) {
+    const [x1, y1, x2, y2] = TABLES.crack_lines[i];
+    r.line(x1 * 2 + 0x40, y1 * 2 + 0x80, x2 * 2 + 0x40, y2 * 2 + 0x80, 1);
+  }
+}
+

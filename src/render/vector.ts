@@ -1,0 +1,180 @@
+// Vector-scan monitor style renderer.
+//
+// Game code submits line segments in the original 640x400 logical coordinates.
+// Each frame the segments are drawn sharp into an offscreen "beam" canvas, blurred into a
+// half-resolution glow canvas, and composited additively over a slowly fading copy of the
+// previous frame (phosphor persistence).
+
+export const SCREEN_W = 640;
+export const SCREEN_H = 400;
+
+/** Line colors. */
+export const Color = {
+  Green: 0,
+  White: 1,
+} as const;
+export type Color = (typeof Color)[keyof typeof Color];
+
+const LEVELS = 16; // brightness quantization for batching
+
+// Phosphor colors (RGB) for full brightness.
+const PALETTE: Array<[number, number, number]> = [
+  [70, 255, 120], // Green
+  [215, 255, 225], // White
+];
+
+export interface VectorStyle {
+  /** Beam width in logical pixels. */
+  beamWidth: number;
+  /** Glow blur radius in logical pixels. */
+  glowRadius: number;
+  /** Glow intensity multiplier. */
+  glowGain: number;
+  /** Fraction of the previous frame kept each frame (0 = none). */
+  persistence: number;
+}
+
+export const DEFAULT_STYLE: VectorStyle = {
+  beamWidth: 1.15,
+  glowRadius: 3.5,
+  glowGain: 1.1,
+  persistence: 0.35,
+};
+
+export class VectorRenderer {
+  readonly style: VectorStyle = { ...DEFAULT_STYLE };
+  /** Screen flash (hit/explosion), 0..1. Tints the background green. */
+  flashLevel = 0;
+
+  private ctx: CanvasRenderingContext2D;
+  private beam = document.createElement('canvas');
+  private beamCtx: CanvasRenderingContext2D;
+  private glow = document.createElement('canvas');
+  private glowCtx: CanvasRenderingContext2D;
+
+  // Segment buckets: index = color * LEVELS + level, each a flat [x1,y1,x2,y2,...] list.
+  private buckets: number[][] = [];
+
+  private scale = 1;
+  private offX = 0;
+  private offY = 0;
+  private drawW = SCREEN_W;
+  private drawH = SCREEN_H;
+
+  constructor(private canvas: HTMLCanvasElement) {
+    this.ctx = canvas.getContext('2d')!;
+    this.beamCtx = this.beam.getContext('2d')!;
+    this.glowCtx = this.glow.getContext('2d')!;
+    for (let i = 0; i < 2 * LEVELS; i++) this.buckets.push([]);
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  /** Fit the logical screen into the window, keeping 16:10. */
+  resize(): void {
+    const dpr = window.devicePixelRatio || 1;
+    const ww = window.innerWidth;
+    const wh = window.innerHeight;
+    const s = Math.min(ww / SCREEN_W, wh / SCREEN_H);
+    const cssW = Math.floor(SCREEN_W * s);
+    const cssH = Math.floor(SCREEN_H * s);
+    this.canvas.style.width = `${cssW}px`;
+    this.canvas.style.height = `${cssH}px`;
+    this.canvas.style.left = `${Math.floor((ww - cssW) / 2)}px`;
+    this.canvas.style.top = `${Math.floor((wh - cssH) / 2)}px`;
+    this.drawW = Math.max(1, Math.round(cssW * dpr));
+    this.drawH = Math.max(1, Math.round(cssH * dpr));
+    this.canvas.width = this.drawW;
+    this.canvas.height = this.drawH;
+    this.beam.width = this.drawW;
+    this.beam.height = this.drawH;
+    this.glow.width = Math.max(1, this.drawW >> 1);
+    this.glow.height = Math.max(1, this.drawH >> 1);
+    this.scale = this.drawW / SCREEN_W;
+    this.offX = 0;
+    this.offY = 0;
+    this.ctx.fillStyle = '#000';
+    this.ctx.fillRect(0, 0, this.drawW, this.drawH);
+  }
+
+  /** Add one line segment. brightness: 0..1. */
+  line(x1: number, y1: number, x2: number, y2: number, brightness = 1, color: Color = Color.Green): void {
+    if (brightness <= 0) return;
+    const level = Math.min(LEVELS - 1, Math.max(0, Math.round(brightness * (LEVELS - 1))));
+    const b = this.buckets[color * LEVELS + level];
+    b.push(x1, y1, x2, y2);
+  }
+
+  rect(x1: number, y1: number, x2: number, y2: number, brightness = 1, color: Color = Color.Green): void {
+    this.line(x1, y1, x2, y1, brightness, color);
+    this.line(x2, y1, x2, y2, brightness, color);
+    this.line(x2, y2, x1, y2, brightness, color);
+    this.line(x1, y2, x1, y1, brightness, color);
+  }
+
+  /** Small square dot (e.g. radar blips, particles). */
+  dot(x: number, y: number, size = 1, brightness = 1, color: Color = Color.Green): void {
+    const h = size / 2;
+    this.line(x - h, y, x + h, y, brightness, color);
+    if (size > 1) this.line(x - h, y + h, x + h, y + h, brightness, color);
+  }
+
+  /** Composite all submitted segments to the screen and clear the buckets. */
+  flush(): void {
+    const { beamCtx, glowCtx, ctx, style } = this;
+    const s = this.scale;
+
+    // 1. Sharp beam lines.
+    beamCtx.setTransform(1, 0, 0, 1, 0, 0);
+    beamCtx.clearRect(0, 0, this.drawW, this.drawH);
+    beamCtx.setTransform(s, 0, 0, s, this.offX, this.offY);
+    beamCtx.lineCap = 'round';
+    beamCtx.lineJoin = 'round';
+    beamCtx.lineWidth = style.beamWidth;
+    for (let c = 0; c < 2; c++) {
+      const [r, g, bl] = PALETTE[c];
+      for (let lv = 0; lv < LEVELS; lv++) {
+        const segs = this.buckets[c * LEVELS + lv];
+        if (segs.length === 0) continue;
+        const a = (lv + 1) / LEVELS;
+        beamCtx.strokeStyle = `rgba(${r},${g},${bl},${a})`;
+        beamCtx.beginPath();
+        for (let i = 0; i < segs.length; i += 4) {
+          beamCtx.moveTo(segs[i], segs[i + 1]);
+          beamCtx.lineTo(segs[i + 2], segs[i + 3]);
+        }
+        beamCtx.stroke();
+        segs.length = 0;
+      }
+    }
+
+    // 2. Glow: blurred, half resolution.
+    glowCtx.setTransform(1, 0, 0, 1, 0, 0);
+    glowCtx.clearRect(0, 0, this.glow.width, this.glow.height);
+    glowCtx.filter = `blur(${(style.glowRadius * s) / 2}px)`;
+    glowCtx.drawImage(this.beam, 0, 0, this.glow.width, this.glow.height);
+    glowCtx.filter = 'none';
+
+    // 3. Fade previous frame, then add glow and beam.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `rgba(0,0,0,${1 - style.persistence})`;
+    ctx.fillRect(0, 0, this.drawW, this.drawH);
+    ctx.globalCompositeOperation = 'lighter';
+    if (this.flashLevel > 0) {
+      const [r, g, b] = PALETTE[Color.Green];
+      ctx.fillStyle = `rgba(${r},${g},${b},${0.22 * this.flashLevel})`;
+      ctx.fillRect(0, 0, this.drawW, this.drawH);
+    }
+    let gain = style.glowGain;
+    while (gain > 0) {
+      ctx.globalAlpha = Math.min(1, gain);
+      ctx.drawImage(this.glow, 0, 0, this.drawW, this.drawH);
+      gain -= 1;
+    }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(this.beam, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}

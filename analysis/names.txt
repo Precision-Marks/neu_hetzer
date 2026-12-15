@@ -1,0 +1,107 @@
+# Names for the HETZER.EXE analysis (see ghidra_scripts/ApplyNames.java)
+# --- Turbo C RTL / graphics.lib (identified) ---
+f 868c line
+f 87da setcolor
+f b679 rectangle
+f b6e8 setfillstyle
+f a890 graphresult
+f c508 rand
+f c4f7 srand
+f c74f time
+f c47e movmem
+f c4df outportb
+f d00b gotoxy
+f dabb cprintf
+f d4f3 getch
+f cf75 clrscr
+# --- game: top level ---
+f 021a game_loop returns 0=round clear?,1=player lost,2=to demo,3=quit
+f 038f demo_loop
+f 0412 main
+f 01a5 init_round
+# --- math ---
+f 0f1f atan_q1 (y,x) both >=0 -> angle via 64x64 table at DS:027e
+f 0f4d atan2 (y,x) -> byte angle (256/circle)
+f 0f9e mul_sin (angle,v) -> v*sin(angle)>>8, sin table DS:01fe (128 entries)
+f 0fdc mul_cos (angle,v) = mul_sin(angle+0x40,v)
+f 0fef mul_sin_big (angle,v) -> (v>>6)*sin >>2 (for large v)
+f 1039 mul_cos_big
+f 10c0 init_sqrt_table
+f 10df isqrt
+f 1114 init_tables
+# --- object helpers (current object = cur at 6db8) ---
+f 104c cur_rel_to_player cur.x-=pl.vx, cur.y-=pl.vy; wrap +-0x2000 when phase==2
+f 0959 cur_hits_player (r) cur within box r+0xe0 of player
+f 099f player_start_dock
+f 2391 cur_hits_obstacle (r)
+f 3c0a cur_hits_hq (r)
+f 330b cur_turn_toward (step,target) rotate cur.angle(6db9) toward target; 1 if reached
+f 335e cur_check_in_sight (angle) set 6dca if angle within +-3 of view
+f 338b cur_dist_cheb max(|x|,|y|)
+f 42e0 spawn_explosion (dy,dang,dx) copy cur to explosion table 7abc (max 10)
+f 4bd7 sound_trigger (id) 2,3,4,6
+f 18d2 flash_step
+f 18ef flash_start
+# --- rendering ---
+f 1118 set_depth_color (depth)
+f 1189 clip_near_and_draw (p_far,p_near) clip at z=8
+f 11ed project_model_front
+f 12c0 project_model_back
+f 1397 draw_model_at_cur (yoff,facing,model) view-transform cur pos and draw wireframe
+f 14d0 project_vertex_far
+f 154c draw_model_far (facing,?,x,y,model)
+f 16c0 view_putpixel
+f 1701 view_outcode
+f 1736 screen_line_track draws line, tracks min/max y
+f 1782 view_line_clip Cohen-Sutherland in view coords (-128..127,-64..63)
+f 1b0f radar_putpixel buffered for erase
+f 1cc0 radar_plot_cur
+# --- player ---
+f 0510 player_move hover physics
+f 075e player_turn hull and turret rotation
+f 0854 player_collide obstacles/HQ, MOVEMENT BLOCKED
+f 08ed draw_cockpit_cracks
+f 0a02 player_damage_parts (dmg) random part damage per 20 pts
+f 0acd hud_damage_panel
+f 0bb8 player_check_hit
+f 0c6a player_update returns 0 when lost
+f 0e23 player_init
+f 09cb hud_lives
+# --- globals ---
+g 6da8 g_phase w
+g 6dac g_frame2 ub
+g 6dad g_frame ub
+g 6dae g_frame4 ub
+g 6db0 g_vsync_count w
+g 6db2 g_lives w
+g 6db4 g_demo w
+g 6db8 cur_status ub
+g 6db9 cur_angle ub
+g 6dba cur_x w
+g 6dbc cur_y w
+g 6dc4 g_pl_collided w
+g 6dc8 g_pl_fwd_max_sq w
+g 6dce g_pl_rev_max_sq w
+g 6dd0 g_pl_rudder w
+g 6dd2 g_pl_turret_rate_max w
+g 6dd4 g_pl_rev_max w
+g 6e56 g_pl_turret_rate w
+g 6e58 g_pl_turret_dir w
+g 6e5a g_pl_turret_turning w
+g 6e5c g_pl_reload_cnt w
+g 6e5e g_pl_turn_rate w
+g 6e60 g_pl_speed w
+g 6e64 g_view_angle ub
+g 6e65 g_pl_vel_angle ub
+g 6e66 g_pl_vx w
+g 6e68 g_pl_vy w
+g 6e6a g_pl_fwd_max w
+g 6e6e pl_status ub
+g 6e6f pl_angle ub
+g 6e74 g_pl_counter ub
+g 6e75 g_pl_armor ub
+g 6e78 g_blocked_msg_timer w
+g 6e7a g_pl_reload_time w
+g 716e g_color16 w
+g 7b91 g_input ub
+g 7b93 g_key ub
