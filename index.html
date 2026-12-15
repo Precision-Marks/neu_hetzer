@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <title>NEU HETZER</title>
+  <title>NEU HETZER (ノイ ヘッツァー) - 3Dワイヤフレーム戦車ゲーム</title>
+  <meta name="description" content="1989 年に PC-9801（PC-98）向けに作られた 3D ワイヤフレームのホバータンク戦車ゲーム「HETZER（ヘッツァー）」を、ブラウザで遊べるように復刻しました。インストール不要で、パソコン・スマートフォン・ゲームパッドで遊べます。">
+  <meta name="keywords" content="HETZER,ヘッツァー,NEU HETZER,PC-9801,9801,PC-98,ワイヤフレーム,3D,戦車,ゲーム,レトロゲーム">
   <meta name="theme-color" content="#000000">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,6 +32,12 @@
 </head>
 <body>
   <canvas id="screen"></canvas>
+  <noscript>
+    <p style="color:#3f3;font-family:sans-serif;padding:1em">
+      NEU HETZER（ノイ ヘッツァー）は、1989 年に PC-9801 向けに作られた 3D ワイヤフレームの戦車ゲーム HETZER（ヘッツァー）をブラウザで遊べるように復刻したものです。遊ぶには JavaScript を有効にしてください。
+      <a style="color:#3f3" href="https://github.com/tinoue/neu_hetzer">GitHub のリポジトリ</a>
+    </p>
+  </noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
