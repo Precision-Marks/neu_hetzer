@@ -33,11 +33,15 @@ const PAUSE_ROW = 0x10;
 const STARTUP_DEMO_MISSION = 6;
 /** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
+/** Project README opened by the WEB link on the HUD (demo and pause only). */
+const WEB_LINK_URL = 'https://github.com/tinoue/neu_hetzer/blob/main/README.md';
 
 export class GameScene implements Scene {
   private beep = new Beep();
   private g = new Game(this.beep);
   private paused = false;
+  /** The WEB link was pressed; it opens on release (a press grants no user activation on touch). */
+  private webLinkPressed = false;
   private debug: boolean;
   /** Debug: input bits forced on every step (?hold=N). */
   private hold = 0;
@@ -142,12 +146,32 @@ export class GameScene implements Scene {
     this.g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
   }
 
+  /** The WEB link is shown in the demo and while paused, not during play (no stray taps). */
+  private get webLinkShown(): boolean {
+    return this.g.demo || this.paused;
+  }
+
   tap(x: number, y: number): boolean {
-    if (hudControlAt(x, y) !== 'hiddenLines') return false;
-    const on = !this.drawOpts.hiddenLines;
-    this.drawOpts.hiddenLines = on;
-    localStorage.setItem(HIDDEN_LINES_KEY, on ? '1' : '0');
-    return true;
+    const control = hudControlAt(x, y, this.webLinkShown);
+    if (control === 'hiddenLines') {
+      const on = !this.drawOpts.hiddenLines;
+      this.drawOpts.hiddenLines = on;
+      localStorage.setItem(HIDDEN_LINES_KEY, on ? '1' : '0');
+      return true;
+    }
+    if (control === 'webLink') {
+      this.webLinkPressed = true;
+      return true;
+    }
+    return false;
+  }
+
+  release(x: number, y: number): void {
+    if (!this.webLinkPressed) return;
+    this.webLinkPressed = false;
+    if (hudControlAt(x, y, this.webLinkShown) === 'webLink') {
+      window.open(WEB_LINK_URL, '_blank', 'noopener');
+    }
   }
 
   /** Alternate armor and hard impacts 1200 units in front of the view. */
@@ -178,7 +202,7 @@ export class GameScene implements Scene {
   }
 
   draw(r: VectorRenderer): void {
-    drawGame(r, this.g, this.drawOpts);
+    drawGame(r, this.g, this.drawOpts, this.webLinkShown);
     if (this.debug) {
       const g = this.g;
       const p = g.player;

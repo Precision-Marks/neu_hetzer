@@ -45,6 +45,19 @@ function tapScreen(clientX: number, clientY: number): boolean {
 canvas.addEventListener('pointerdown', (e) => {
   if (tapScreen(e.clientX, e.clientY)) e.preventDefault();
 });
+// Releases, for the WEB link. On touch screens only touchend carries user activation
+// (see enterFullscreenOnTouch), so touches are taken from there, the rest from pointerup.
+function releaseScreen(clientX: number, clientY: number): void {
+  const p = renderer.toLogical(clientX, clientY);
+  scene.release?.(p.x, p.y);
+}
+window.addEventListener('pointerup', (e) => {
+  if (e.pointerType !== 'touch') releaseScreen(e.clientX, e.clientY);
+});
+window.addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0];
+  if (t) releaseScreen(t.clientX, t.clientY);
+});
 
 /**
  * In the browser (not the installed app, which is full screen already), go full screen

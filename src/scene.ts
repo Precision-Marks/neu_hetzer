@@ -7,4 +7,6 @@ export interface Scene {
   draw(r: VectorRenderer): void;
   /** Click or tap at a logical screen point; true if the scene used it. */
   tap?(x: number, y: number): boolean;
+  /** Release of a click or tap (with user activation, so it may open a window). */
+  release?(x: number, y: number): void;
 }

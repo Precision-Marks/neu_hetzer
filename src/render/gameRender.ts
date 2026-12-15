@@ -26,7 +26,11 @@ const MOUNTAIN_Y = (() => {
   return h; // 129 entries, periodic (h[128] == h[0])
 })();
 
-export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions): void {
+/**
+ * Draws the game screen. `webLink` shows the link to the project page under the checkbox
+ * (the scene shows it in the demo and while paused only).
+ */
+export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, webLink: boolean): void {
   const cam = g.cam;
   cam.viewAngle = g.player.viewAngle;
   cam.heightOffset = g.camHeight / 4;
@@ -62,6 +66,7 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions): void {
   drawRadar(r, g);
   drawLives(r, g);
   drawCheckbox(r, CHECKBOX_COL, CHECKBOX_ROW, CHECKBOX_LABEL, opts.hiddenLines);
+  if (webLink) drawWebLink(r, WEB_LINK_COL, WEB_LINK_ROW, WEB_LINK_LABEL);
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
@@ -105,12 +110,23 @@ const CHECKBOX_ROW = 5;
 const CHECKBOX_LABEL = 'SOLID';
 const CHECKBOX_BRIGHTNESS = 0.95;
 
+/** Link to the project page, two rows under the checkbox (an addition to the HUD). */
+const WEB_LINK_COL = CHECKBOX_COL;
+const WEB_LINK_ROW = CHECKBOX_ROW + 2;
+const WEB_LINK_LABEL = 'WEB';
+
+export type HudControl = 'hiddenLines' | 'webLink';
+
 /** HUD control under a logical screen point, for clicks and taps. */
-export function hudControlAt(x: number, y: number): 'hiddenLines' | null {
-  // Generous area around the box and its label, so that it is easy to hit on phones.
-  const left = (CHECKBOX_COL - 2) * 8;
-  const top = (CHECKBOX_ROW - 1.5) * 16;
-  if (x >= left && y >= top && y < top + 2 * 16) return 'hiddenLines';
+export function hudControlAt(x: number, y: number, webLink: boolean): HudControl | null {
+  // Generous areas (two rows high, from two columns left of the icon to the right edge)
+  // so that they are easy to hit on phones. They meet but do not overlap.
+  const hit = (col: number, row: number): boolean => {
+    const top = (row - 1.5) * 16;
+    return x >= (col - 2) * 8 && y >= top && y < top + 2 * 16;
+  };
+  if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
+  if (webLink && hit(WEB_LINK_COL, WEB_LINK_ROW)) return 'webLink';
   return null;
 }
 
@@ -125,6 +141,30 @@ function drawCheckbox(r: VectorRenderer, col: number, row: number, label: string
     r.line(cx - 0.5, cy + 2.5, cx + 3, cy - 2.5, 1, Color.White);
   }
   drawTextAt(r, col + 2, row, label, CHECKBOX_BRIGHTNESS);
+}
+
+/** Globe icon in a text cell (outline, meridian, equator and two parallels), then the label. */
+function drawWebLink(r: VectorRenderer, col: number, row: number, label: string): void {
+  const cx = (col - 1) * 8 + 4;
+  const cy = (row - 1) * 16 + 8;
+  const rad = 6;
+  const b = CHECKBOX_BRIGHTNESS;
+  const ellipse = (rx: number): void => {
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * 2 * Math.PI;
+      const a1 = ((i + 1) / n) * 2 * Math.PI;
+      r.line(cx + rx * Math.cos(a0), cy + rad * Math.sin(a0), cx + rx * Math.cos(a1), cy + rad * Math.sin(a1), b);
+    }
+  };
+  ellipse(rad);
+  ellipse(rad * 0.45);
+  r.line(cx - rad, cy, cx + rad, cy, b);
+  const py = rad * 0.55;
+  const px = Math.sqrt(rad * rad - py * py);
+  r.line(cx - px, cy - py, cx + px, cy - py, b);
+  r.line(cx - px, cy + py, cx + px, cy + py, b);
+  drawTextAt(r, col + 2, row, label, b);
 }
 
 /** Background mountain line brightness (0.55 x 2/3 x 1/2). */
