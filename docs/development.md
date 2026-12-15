@@ -1,6 +1,6 @@
 # NEU HETZER 開発メモ
 
-開発者向けの内部資料。公開向けの説明はリポジトリ直下の [README.md](../README.md)、コーディングエージェント向けの指示は [AGENTS.md](../AGENTS.md) を参照。
+開発者向けの内部資料。公開向けの説明はリポジトリ直下の [README.md](../README.md)（英語版は [README.en.md](../README.en.md)）、コーディングエージェント向けの指示は [AGENTS.md](../AGENTS.md) を参照。
 
 PC-9801 版 3D ワイヤフレーム戦車ゲーム **HETZER**（井上 健, Turbo C + BGI）を、ブラウザ（Chrome 想定）向けにリニューアルするプロジェクト。PC-9801 版のほかに SMC-777 版（Z80, CP/M-80）もあった（プレイ動画: https://www.youtube.com/watch?v=0pzvvfsUxZU ）。
 

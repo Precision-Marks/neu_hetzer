@@ -1,125 +1,117 @@
 # NEU HETZER
 
-**A browser revival of _HETZER_, a 3D wireframe hover-tank game for the NEC PC-9801 (1989).**
+**日本語** | [English](README.en.md)
 
-The original C source was lost long ago, so the game was rebuilt from its own executable: the DOS binary was unpacked, disassembled and decompiled, and its logic, models and tables were ported to TypeScript. The result plays like the original and looks like a vector-scan arcade monitor.
+**1989 年に PC-9801 向けに作った 3D ワイヤフレームのホバータンクゲーム「HETZER」を、ブラウザで遊べるように復刻しました。**
 
-### ▶ [Play in your browser](https://tinoue.github.io/neu_hetzer/)
+NEU HETZER（ノイ ヘッツァー）の元になった C のソースは、とうの昔に失われています。そこで、残っていた実行ファイルからゲームを作り直しました。DOS の実行ファイルを展開し、逆アセンブル・逆コンパイルして、ゲームロジック・モデル・各種テーブルを TypeScript に移植しています。遊んだ感触は原作どおりで、見た目はベクタースキャンモニタのアーケードゲーム風です。
+
+### ▶ [ブラウザで遊ぶ](https://tinoue.github.io/neu_hetzer/)
 
 <p align="center">
-  <img src="docs/images/title.png" width="48%" alt="NEU HETZER title screen">
-  <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER gameplay">
+  <img src="docs/images/title.png" width="48%" alt="NEU HETZER のタイトル画面">
+  <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER のプレイ画面">
 </p>
 
-## The mission
+## ミッション
 
-You command HETZER, a light, fast hover tank built to strike deep behind enemy lines together with an airborne unit. A friendly jet helicopter drops you into the combat zone. Destroy every enemy headquarters while fighting off its defenders, then dock with the helicopter to get out.
+あなたが乗るのは HETZER。空挺部隊と組んで敵陣の奥深くに切り込むために作られた、軽量で高速なホバータンクです。味方のジェットヘリが、戦闘区域まで運んで降ろしてくれます。守備隊と戦いながら敵の司令部（HQ）をすべて破壊し、ヘリと合流して脱出してください。
 
-- **LINX**: fast scout cars. They patrol around their HQ and report your position.
-- **BLITZ**: medium tanks sent out by an alerted HQ.
-- **PIKE**: heavy tanks with an independent turret. They show up more as your level rises.
-- **HQ**: the target. An HQ that spots you keeps sending out tanks.
+- **LINX**: 高速の偵察車。自分の HQ の周りを巡回し、あなたの位置を通報します。
+- **BLITZ**: 警戒状態になった HQ が送り出す中戦車。
+- **PIKE**: 砲塔が独立して回る重戦車。レベルが上がるほど多く出てきます。
+- **HQ**: 攻撃目標。あなたを見つけた HQ は、戦車を次々に送り出します。
 
-Armor matters. A hit from behind does double damage and a hit from the side does 1.5×, for you and for the enemy alike. Hits can also damage your engine, rudder, turret or gun. Wipe out every defender before docking to double your mission bonus.
+装甲の向きが勝負を分けます。後ろから撃たれると 2 倍、横からなら 1.5 倍のダメージを受けます。これは自車も敵も同じです。被弾すると、エンジン・舵・砲塔・砲が壊れることもあります。ヘリと合流する前に守備隊を全滅させると、ミッションボーナスが 2 倍になります。
 
-| | Points |
+| | 得点 |
 |---|---|
 | LINX / BLITZ / PIKE | 500 / 1,000 / 1,500 |
 | HQ | 2,000 |
-| Mission bonus | 500 × mission number (× 2 if no enemy is left) |
+| ミッションボーナス | 500 × ミッション番号（敵が残っていなければ × 2） |
 
-You get an extra tank at 10,000 points and then every 100,000 points.
+10,000 点で 1 台、その後は 100,000 点ごとに 1 台、戦車が増えます。
 
-## Controls
+## 操作
 
-| Key | Action |
+| キー | 操作 |
 |---|---|
-| ↑ / ↓ | Forward / reverse |
-| ← / → | Turn the hull |
-| Z / X | Turn the turret |
-| Space | Fire (and start the game) |
-| Esc | Pause; press any key to resume |
+| ↑ / ↓ | 前進 / 後退 |
+| ← / → | 車体の旋回 |
+| Z / X | 砲塔の旋回 |
+| スペース | 発射（ゲームの開始も） |
+| Esc | 一時停止。何かキーを押すと再開 |
 
-A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for the turret, A or RT to fire, START to pause.
+ゲームパッドでも遊べます。十字キーか左スティックで移動、LB / RB か右スティックで砲塔の旋回、A か RT で発射、START で一時停止です。
 
-On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right. A finger can slide without lifting, from forward to reverse on the stick or from one button to another. Hold the phone upright (game on top, controls below) or sideways. The game goes full screen at your first touch where the browser allows it (Android). Add the page to your home screen to play it full screen, offline too.
+スマートフォンやタブレットでは、代わりに画面上のコントローラーが出ます。左のスティックで移動し、右の砲塔ボタン（◁ ▷）と FIRE ボタンで戦います。指を離さずに滑らせれば、スティックの前進から後退へ、あるいはボタンからボタンへ移れます。縦持ち（上にゲーム画面、下にコントローラー）でも横持ちでも遊べます。ブラウザが対応していれば（Android）、最初に画面に触れたときにフルスクリーンになります。ホーム画面に追加すると、フルスクリーンで、オフラインでも遊べます。
 
-Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then; gamepad buttons alone do not count. On an iPhone in silent mode there is no sound. The high score is kept in your browser's local storage.
+デスクトップでは Chrome をおすすめします。ブラウザは、キーを押すまで（タッチ画面では指を離すまで）ページの音を出さないので、音はそこから鳴り始めます。ゲームパッドのボタンだけでは鳴りません。iPhone をマナーモードにしていると音は出ません。ハイスコアはブラウザのローカルストレージに保存されます。
 
-## Faithful, with a few changes
+## 原作に忠実に、少しだけ変更
 
-The game logic follows the original closely, and the speeds, AI and scoring match the 1989 release:
+ゲームロジックは原作に忠実に作っていて、速度・敵の思考・得点は 1989 年版と同じです。
 
-- The original ran at about 11.3 fps. NEU HETZER runs a fixed 60 Hz step, with every speed, timer and turn rate converted so the game plays at the original pace.
-- The original used lookup tables for angles and trigonometry. NEU HETZER computes them in floating point, but keeps the speed quantization that shapes the game's balance.
-- The original drew raster lines on the PC-9801. NEU HETZER draws vector-scan style graphics instead: green phosphor, glow, persistence and depth-based brightness, with a stroke font.
-- The SOLID checkbox under the spare tanks turns on hidden line removal, which the original did not have. It is on by default; clear it to see the original see-through wireframes. Your browser remembers the setting.
+- 原作は約 11.3fps で動いていました。NEU HETZER は 60Hz 固定で動かし、速度・タイマー・旋回量をすべて換算して、原作と同じ速さで進むようにしています。
+- 原作は角度や三角関数を表引きで求めていました。NEU HETZER は浮動小数点で計算しますが、ゲームバランスを左右する速度の量子化は再現しています。
+- 原作は PC-9801 にラスタで線を描いていました。NEU HETZER は代わりに、ベクタースキャンモニタ風に描きます。緑の蛍光体色、グロー、残光、奥行きに応じた明るさ、ストロークフォントを使っています。
+- 残機表示の下のチェックボックス SOLID で、原作にはなかった陰線処理を切り替えられます。最初は ON です。外すと、原作どおりの透けて見えるワイヤフレームになります。設定はブラウザに保存されます。
+- デモ中と一時停止中は、SOLID の下に WEB のリンクが出ます。押すとこの README を開きます。
 
-Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
+操作・メッセージ・タイミングの一部は意図して変えています。変更点はすべて [docs/changes.md](docs/changes.md) にまとめてあります。
 
-## Development
+## 開発
 
-You need Node.js 22 or later.
+Node.js 22 以降が必要です。
 
 ```sh
 npm install
-npm run dev        # dev server at http://localhost:5173/
-npm run build      # type check + production build into dist/
+npm run dev        # 開発サーバー（http://localhost:5173/）
+npm run build      # 型チェックと本番ビルド（dist/ に出力）
 npm run typecheck
 ```
 
-The build uses relative paths, so `dist/` can be served from any static host. Every push to `main` is built and deployed to GitHub Pages by [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+ビルドは相対パスを使うので、`dist/` はどの静的ホスティングにも置けます。`main` にプッシュするたびに、[.github/workflows/deploy.yml](.github/workflows/deploy.yml) がビルドして GitHub Pages に公開します。
 
-Useful URL parameters while developing:
+開発中に使える URL パラメータ:
 
-| Parameter | What it does |
+| パラメータ | 内容 |
 |---|---|
-| `?debug=1` | Debug keys: C = clear the round, U = toggle invincibility |
-| `&start=1` | Skip the demo and start a game |
-| `&hold=N` | Hold input bits N down (e.g. 17 = forward + fire) |
-| `&pre=N` | Run N steps before the first frame (for headless screenshots) |
-| `?fx=orig` | Use the original impact dots instead of the ricochet streaks and debris |
-| `&fxtest=1` | Spawn impact effects in front of the player every 48 steps |
-| `?viewer` | Model viewer |
-| `?touch=1` / `?touch=0` | Force the on-screen touch controls on / off |
+| `?debug=1` | デバッグキー: C = ラウンドクリア、U = 無敵の切り替え |
+| `&start=1` | デモを飛ばしてゲームを始める |
+| `&hold=N` | 入力ビット N を押しっぱなしにする（例: 17 = 前進 + 発射） |
+| `&pre=N` | 最初のフレームの前に N ステップ進める（ヘッドレスでのスクリーンショット用） |
+| `?fx=orig` | 跳弾の筋と破片の代わりに、原作の命中の点を表示する |
+| `&fxtest=1` | 48 ステップごとに、自車の前方に命中エフェクトを出す |
+| `?viewer` | モデルビューア |
+| `?touch=1` / `?touch=0` | タッチ用コントローラーの表示を強制する / 消す |
 
-`npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` runs the game logic without a browser.
+`npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` で、ブラウザなしでゲームロジックを動かせます。
 
 ```
 src/
-  core/     timing (60 Hz conversion), 256-step angles, input, Turbo C compatible RNG
-  game/     player, helicopter, enemies, shells, rounds, 80x25 text screen
-  render/   vector-scan renderer, stroke font, 3D projection, HUD
-  audio/    PC-98 beeper emulation with WebAudio
-  data/     models and tables extracted from the original executable
-analysis/   reverse-engineering scripts (Ghidra, data extraction, DOSBox-X config)
-docs/       design notes, written in Japanese
+  core/     タイミング（60Hz への換算）、256 分割の角度、入力、Turbo C 互換の乱数
+  game/     自車、ヘリ、敵、砲弾、ラウンド、80×25 のテキスト画面
+  render/   ベクタースキャン風の描画、ストロークフォント、3D 投影、HUD
+  audio/    PC-98 のビープ音を WebAudio で再現
+  data/     原作の実行ファイルから取り出したモデルとテーブル
+analysis/   解析用のスクリプト（Ghidra、データの抽出、DOSBox-X の設定）
+docs/       設計資料
 ```
 
-### Documents (Japanese)
+### 資料
 
-- [docs/development.md](docs/development.md): development notes and the reverse-engineering workflow
-- [docs/analysis.md](docs/analysis.md): specification of the original, recovered from the executable
-- [docs/implementation.md](docs/implementation.md): design of the port
-- [docs/changes.md](docs/changes.md): every intentional change from the original
+- [docs/development.md](docs/development.md): 開発メモと、解析の手順
+- [docs/analysis.md](docs/analysis.md): 実行ファイルから読み解いた原作の仕様
+- [docs/implementation.md](docs/implementation.md): 移植版の設計
+- [docs/changes.md](docs/changes.md): 原作から意図して変えた点のすべて
 
-If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the project's rules.
+コーディングエージェントでコードを触る場合は、[AGENTS.md](AGENTS.md)（英語）にプロジェクトのルールがあります。
 
-## 日本語
+## 作者
 
-NEU HETZER(ノイ ヘッツァー) は、1989 年に PC-9801 向けに作った 3D ワイヤフレーム戦車ゲーム「HETZER」を、ブラウザで遊べるように復刻したものです。
+**井上 健**（[@tinoue](https://github.com/tinoue)）。1989 年に Turbo C と BGI で PC-9801 版の HETZER を作り、2026 年に NEU HETZER として作り直しました。
 
-C のソースは残っていなかったので、実行ファイルを逆アセンブル・逆コンパイルし、ゲームロジック・モデル・各種テーブルを TypeScript に移植しました。ゲームの中身は原作に忠実です。表示はベクタースキャンモニタ風にしました。
+## ライセンス
 
-- **遊ぶ**: https://tinoue.github.io/neu_hetzer/
-- **操作**: ↑↓ で前進・後退、←→ で車体の旋回、Z / X で砲塔の旋回、スペースで発射、Esc で一時停止
-- **資料**: 開発メモ、原作の解析結果、原作からの変更点は [docs/](docs/) にあります
-- **作者**: 井上 健（1989 年の原作と、2026 年の NEU HETZER）
-
-## Author
-
-**Takeshi Inoue** ([@tinoue](https://github.com/tinoue)) wrote the original HETZER for the PC-9801 in 1989 with Turbo C and BGI, and rebuilt it as NEU HETZER in 2026.
-
-## License
-
-[Apache License 2.0](LICENSE). Copyright (C) 1989-2026 Takeshi Inoue.
+[Apache License 2.0](LICENSE)。Copyright (C) 1989-2026 Takeshi Inoue.

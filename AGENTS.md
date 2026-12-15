@@ -6,7 +6,7 @@ Guide for coding agents working on **NEU HETZER**, a browser revival of HETZER, 
 
 1. **Stay faithful to the original.** Gameplay constants, AI, timing and scoring come from the executable. Before changing game behavior, read the original code (see [Finding the original behavior](#finding-the-original-behavior)). Do not guess and do not "improve" on the original.
 2. **Record every intentional change.** Any change from the original (controls, visuals, messages, timing) goes into [docs/changes.md](docs/changes.md), with the original behavior, the new behavior and the reason. `docs/analysis.md` describes the *original* only. Do not rewrite it to match the port; fix it only when the analysis itself is wrong.
-3. **Write code comments in English. Write documents in `docs/` in Japanese.** README.md and AGENTS.md are in English.
+3. **Write code comments in English. Write documents in `docs/` in Japanese.** README.md is in Japanese and README.en.md is its English version: keep the two in step. AGENTS.md is in English.
 4. **The original files are private.** `org/` (HETZER.EXE and its manual) is git-ignored and may be missing on your machine. Never re-add it. The unpacked binary `analysis/hetzer.000.exe` and the files derived from it are tracked on purpose.
 5. **Don't add runtime dependencies.** The game is plain TypeScript, Canvas2D and WebAudio, bundled by Vite.
 
