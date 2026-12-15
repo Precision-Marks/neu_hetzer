@@ -8,6 +8,8 @@
 
 ### ▶ [ブラウザで遊ぶ](https://tinoue.github.io/neu_hetzer/)
 
+ゲームのページでは、訪問数を知るために Cloudflare Web Analytics を使っています。Cookie を使わない匿名のアクセス解析で、個人を特定する情報は集めません。
+
 <p align="center">
   <img src="docs/images/title.png" width="48%" alt="NEU HETZER のタイトル画面">
   <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER のプレイ画面">

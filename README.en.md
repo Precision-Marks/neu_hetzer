@@ -8,6 +8,8 @@ The original C source was lost long ago, so the game was rebuilt from its own ex
 
 ### ▶ [Play in your browser](https://tinoue.github.io/neu_hetzer/)
 
+The game page uses Cloudflare Web Analytics to count visits. It is anonymous, sets no cookies and collects nothing that identifies you.
+
 <p align="center">
   <img src="docs/images/title.png" width="48%" alt="NEU HETZER title screen">
   <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER gameplay">
