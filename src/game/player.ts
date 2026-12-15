@@ -39,6 +39,14 @@ export function playerTurretInput(p: Player, keys: TurretKeys): void {
   }
 }
 
+/**
+ * Length of the destroyed sequence on game over, in original frames. The original code
+ * uses 0x1e + 0x10 (46 frames, 4.1 s at the nominal 11.3 fps), but on real hardware the
+ * explosion-heavy frames ran slower and the sequence lasted about 5 s; 56 frames
+ * reproduces that.
+ */
+const GAME_OVER_END = 0x38;
+
 /** Returns false when the player is lost (destroyed sequence finished). */
 export function playerUpdate(g: Game, input: number): boolean {
   const alive = update(g, input);
@@ -66,11 +74,13 @@ function update(g: Game, input: number): boolean {
   if (p.reloadCnt > 0) p.reloadCnt = Math.max(0, p.reloadCnt - K);
 
   if (p.status === PL_DESTROYED) {
-    g.playSound(SOUND_EXPLODE);
     const before = p.counter;
     p.counter += K;
+    // Retrigger once per original frame (not every 60 Hz step), so the sweep restarts
+    // every ~5 VSYNC ticks and warbles like the original.
+    if (before === 0 || Math.floor(p.counter) > Math.floor(before)) g.playSound(SOUND_EXPLODE);
     if (before < 0x10 && p.counter >= 0x10 && g.lives === 0) g.text.put(0x20, 0xf, 'G A M E   O V E R');
-    const end = (g.lives === 0 ? 0x1e : 0x0a) + 0x10;
+    const end = g.lives === 0 ? GAME_OVER_END : 0x0a + 0x10;
     if (p.counter >= end) return false;
   }
 

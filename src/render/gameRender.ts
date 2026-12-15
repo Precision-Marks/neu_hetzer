@@ -220,9 +220,16 @@ function drawSight(r: VectorRenderer, g: Game): void {
   for (const [x1, y1, x2, y2] of lines) r.line(x1, y1, x2, y2, 1, c);
 }
 
-/** Cockpit cracks while destroyed (original 08ed): 4 more lines per frame, 16 in total. */
+/**
+ * Lines added per original frame. The original (08ed) adds 4 per frame; halved so the
+ * glass visibly cracks (16 lines in 8 frames, about 0.7 s). Fractional frames are kept
+ * so lines appear one at a time at 60 Hz.
+ */
+const CRACK_LINES_PER_FRAME = 2;
+
+/** Cockpit cracks while destroyed (original 08ed), 16 lines in total. */
 function drawCracks(r: VectorRenderer, g: Game): void {
-  const n = Math.min(15, Math.floor(g.player.counter) * 4);
+  const n = Math.min(15, Math.floor(g.player.counter * CRACK_LINES_PER_FRAME));
   for (let i = 0; i <= n; i++) {
     const [x1, y1, x2, y2] = TABLES.crack_lines[i];
     r.line(x1 * 2 + 0x40, y1 * 2 + 0x80, x2 * 2 + 0x40, y2 * 2 + 0x80, 1);
