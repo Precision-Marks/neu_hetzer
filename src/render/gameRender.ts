@@ -4,7 +4,7 @@ import { VectorRenderer, Color } from './vector';
 import { VIEW, beginView, endView, drawViewFrame, drawModel, project, setModelSink, type Model } from './view3d';
 import { cos256, sin256, wrap256 } from '../core/angle';
 import { MODELS, TABLES } from '../data/data';
-import { Game, PL_DESTROYED } from '../game/world';
+import { Game, PL_DESTROYED, PL_DOCKING, PL_DROPPING } from '../game/world';
 import { DRAW_DIST } from '../game/enemies';
 import { heliHeight } from '../game/heli';
 import { FxPreset } from '../game/effects';
@@ -305,12 +305,16 @@ function drawVelocityMarker(r: VectorRenderer, g: Game): void {
 /**
  * Gun sight (original 218c). Blinks while reloading. The original's turret-direction
  * arrow above the sight is dropped along with the Shift turret toggle it served.
+ * Green while dropping from or docking with the helicopter (a change): the original
+ * clears the in-sight flag only at the end of a normal player_update, so in these states
+ * it stays set once anything has crossed the sight, and the sight stayed white.
  */
 function drawSight(r: VectorRenderer, g: Game): void {
   const p = g.player;
   if (!p.sightOn) return;
   if (Math.ceil(p.reloadCnt) & 1) return;
-  const c = g.inSight ? Color.White : Color.Green;
+  const heli = p.status === PL_DROPPING || p.status === PL_DOCKING;
+  const c = g.inSight && !heli ? Color.White : Color.Green;
   const lines = [
     [0x128, 0x11c, 0x158, 0x11c], [0x128, 0xd8, 0x158, 0xd8],
     [0x140, 0xc6, 0x140, 0xd8], [0x140, 0x12e, 0x140, 0x11c],
