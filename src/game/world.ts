@@ -250,6 +250,9 @@ export class Game {
   // ---- events ----
 
   addScore(n: number): void {
+    // The demo scores nothing, so the last game's score stays on show until the next game
+    // (the original scored in the demo and cleared the score at every demo round).
+    if (this.demo) return;
     const prevLevel = this.level;
     this.score += n;
     if (this.score >= this.nextExtra && this.lives !== 0) {
@@ -262,7 +265,7 @@ export class Game {
     }
     if (this.score > this.hiScore) {
       this.hiScore = this.score;
-      if (!this.demo) localStorage.setItem('neu_hetzer_hiscore', String(this.hiScore));
+      localStorage.setItem('neu_hetzer_hiscore', String(this.hiScore));
     }
     const th = TABLES.level_score;
     if (this.level < th.length && this.score >= th[this.level]) this.level++;

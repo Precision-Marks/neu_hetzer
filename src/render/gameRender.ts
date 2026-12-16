@@ -124,7 +124,13 @@ const WEB_LINK_ROW = CHECKBOX_ROW + 2;
 const FULLSCREEN_COL = WEB_LINK_COL + 3;
 const FULLSCREEN_ROW = WEB_LINK_ROW;
 
-export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen';
+/** HUD items under the mouse: the controls, and the scores (tooltips only). */
+export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore';
+
+/** Score (columns 1-6) and high score (74-79) on row 1, with a little margin. */
+const SCORE_AREA_RIGHT = 7 * 8;
+const HI_SCORE_AREA_LEFT = 72 * 8;
+const SCORE_AREA_BOTTOM = 20;
 
 /** HUD control under a logical screen point, for clicks and taps. */
 export function hudControlAt(x: number, y: number, hud: HudState): HudControl | null {
@@ -134,6 +140,10 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
     const top = (row - 1.5) * 16;
     return x >= (col - 2) * 8 && x < (endCol - 2) * 8 && y >= top && y < top + 2 * 16;
   };
+  if (y >= 0 && y < SCORE_AREA_BOTTOM) {
+    if (x < SCORE_AREA_RIGHT) return 'score';
+    if (x >= HI_SCORE_AREA_LEFT) return 'hiScore';
+  }
   if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
   // The globe and the full screen toggle share a row; the toggle's area starts where
   // the globe's ends.

@@ -39,13 +39,19 @@ const WEB_LINK_URL = 'https://github.com/Precision-Marks/neu_hetzer/blob/main/RE
 /** Tooltips of the HUD controls (additions to the original), after the browser's language. */
 const HINTS = navigator.language.toLowerCase().startsWith('ja')
   ? {
-      hiddenLines: '陰線処理: 物体の陰になる線を消す（OFF で原作どおりのワイヤフレーム）',
+      score: 'スコア（1 万点で 1 機、以後 10 万点ごとに 1 機増える）',
+      lastScore: '前回のゲームのスコア',
+      hiScore: 'ハイスコア（このブラウザに保存）',
+      hiddenLines: '陰線処理: 物体の陰になる線を消す',
       webLink: 'このゲームの説明を開く',
       enterFullscreen: '全画面にする',
       exitFullscreen: '全画面を終了（Esc キーでも終了）',
     }
   : {
-      hiddenLines: 'Hidden line removal: hide lines behind objects (off = the original see-through wireframes)',
+      score: 'Score (extra tank at 10,000, then every 100,000)',
+      lastScore: 'Score of the last game',
+      hiScore: 'High score (saved in this browser)',
+      hiddenLines: 'Hidden line removal: hide lines behind objects',
       webLink: "Open this game's description",
       enterFullscreen: 'Full screen',
       exitFullscreen: 'Exit full screen (Esc also works)',
@@ -94,7 +100,8 @@ export class GameScene implements Scene {
     const g = this.g;
     g.demo = true;
     initRound(g, true);
-    this.resetScore();
+    // The score is not cleared here but at the start of a game (startGame), so the last
+    // game's score stays on show through the demo.
     g.level = 0;
     g.invincible = false;
     g.lives = 3;
@@ -205,6 +212,10 @@ export class GameScene implements Scene {
   hint(x: number, y: number): string {
     const hud = this.hud;
     switch (hudControlAt(x, y, hud)) {
+      case 'score':
+        return this.g.demo ? HINTS.lastScore : HINTS.score;
+      case 'hiScore':
+        return HINTS.hiScore;
       case 'hiddenLines':
         return HINTS.hiddenLines;
       case 'webLink':
