@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { aboutPages } from './tools/aboutPages.ts';
 
 // Cloudflare Web Analytics site token (Dashboard → Web Analytics → the site → Manage site).
 // It is public by design: it only identifies the site the beacon reports to.
@@ -27,7 +28,12 @@ function cloudflareAnalytics(token: string): Plugin {
   };
 }
 
+// The same beacon for the About pages, which tools/aboutPages.ts writes as plain HTML.
+const CF_BEACON_HTML = CF_BEACON_TOKEN
+  ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_BEACON_TOKEN })}'></script>`
+  : '';
+
 export default defineConfig({
   base: './',
-  plugins: [cloudflareAnalytics(CF_BEACON_TOKEN)],
+  plugins: [cloudflareAnalytics(CF_BEACON_TOKEN), aboutPages(CF_BEACON_HTML)],
 });

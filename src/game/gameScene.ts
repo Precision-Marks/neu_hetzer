@@ -33,11 +33,16 @@ const PAUSE_ROW = 0x10;
 const STARTUP_DEMO_MISSION = 6;
 /** localStorage key of the hidden line removal toggle ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
-/** Project README opened by the WEB link on the HUD (demo and pause only). */
-const WEB_LINK_URL = 'https://github.com/Precision-Marks/neu_hetzer/blob/main/README.md';
+/** The browser's language is Japanese: picks the language of the hints and the About page. */
+const LANG_JA = navigator.language.toLowerCase().startsWith('ja');
+/**
+ * About page opened by the WEB link on the HUD (demo and pause only), relative to the game
+ * page. tools/aboutPages.ts builds it from README.md / README.en.md.
+ */
+const WEB_LINK_URL = LANG_JA ? 'ja/about/' : 'about/';
 
 /** Tooltips of the HUD controls (additions to the original), after the browser's language. */
-const HINTS = navigator.language.toLowerCase().startsWith('ja')
+const HINTS = LANG_JA
   ? {
       score: 'スコア（1 万点で 1 機、以後 10 万点ごとに 1 機増える）',
       lastScore: '前回のゲームのスコア',

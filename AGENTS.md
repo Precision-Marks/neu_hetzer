@@ -50,6 +50,7 @@ src/data/                models and tables extracted from the executable (do not
 src/ui/touchControls.ts  on-screen stick and buttons for touch screens (sets keys on Input)
 src/debug/modelViewer.ts ?viewer
 public/                  PWA manifest, service worker (sw.js), icons (tools/make_icons.py)
+tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the READMEs, sitemap.xml, robots.txt
 ```
 
 ## Concepts you must know
