@@ -73,7 +73,7 @@ If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the
 
 ## Author
 
-**Takeshi Inoue** ([@tinoue](https://github.com/tinoue)) wrote the original HETZER for the PC-9801 in 1989 with Turbo C and BGI, and rebuilt it as NEU HETZER in 2026.
+**Takeshi Inoue (Precision Marks)** ([@tinoue](https://github.com/tinoue)) wrote the original HETZER for the PC-9801 in 1989 with Turbo C and BGI, and rebuilt it as NEU HETZER in 2026.
 
 ## License
 

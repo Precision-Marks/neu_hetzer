@@ -79,7 +79,7 @@ HETZERは空挺部隊と協力し、敵の前線奥深くの司令部を強襲�
 
 ## 作者
 
-**井上 健**（[@tinoue](https://github.com/tinoue)）。1989 年に Turbo C と BGI で PC-9801 版の HETZER を作り、2026 年に NEU HETZER として作り直しました。
+**井上 健 (Precision Marks)**（[@tinoue](https://github.com/tinoue)）。1989 年に Turbo C と BGI で PC-9801 版の HETZER を作り、2026 年に NEU HETZER として作り直しました。
 
 ## ライセンス
 
