@@ -77,4 +77,4 @@ If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the
 
 ## License
 
-[Apache License 2.0](LICENSE). Copyright (C) 1989-2026 Takeshi Inoue.
+[Apache License 2.0](LICENSE). Copyright (C) 1989-2026 Takeshi Inoue (Precision Marks).
