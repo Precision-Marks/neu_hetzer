@@ -61,7 +61,7 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 以前の GitHub Pages 用ワークフロー [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)（https://precision-marks.github.io/neu_hetzer/）は、リポジトリを Precision-Marks に移したときに自動実行を止めた。Actions タブから手動で実行したときだけ動く（`workflow_dispatch`）。
 
-アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。ビーコンは Cloudflare が配信時に埋め込むので、ビルドには含めない。開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。
+アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。Workers の独自ドメインでは Cloudflare がビーコンを自動で埋め込まないので、[vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込む。そのため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある（hetzer.precision-marks.com 用）。空にすると埋め込まれない。
 
 ### デバッグ用 URL パラメータ
 
