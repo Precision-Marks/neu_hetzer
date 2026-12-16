@@ -44,6 +44,9 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       hiScore: 'ハイスコア（このブラウザに保存）',
       radar: 'レーダー表示。扇状の部分が砲塔の向き（見ている向き）を表す',
       lives: 'HETZER の残り台数',
+      hqDirection: '敵司令部への方向',
+      damage: 'ダメージ警告パネル',
+      blocked: '衝突警告パネル',
       hiddenLines: '陰線処理: 物体の陰になる線を消す',
       webLink: 'このゲームの説明を開く',
       enterFullscreen: '全画面にする',
@@ -55,6 +58,9 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       hiScore: 'High score (saved in this browser)',
       radar: 'Radar. The fan shows where the turret (your view) is facing.',
       lives: 'Spare HETZERs',
+      hqDirection: 'Direction to the enemy HQ',
+      damage: 'Damage warning panel',
+      blocked: 'Collision warning panel',
       hiddenLines: 'Hidden line removal: hide lines behind objects',
       webLink: "Open this game's description",
       enterFullscreen: 'Full screen',
@@ -224,6 +230,12 @@ export class GameScene implements Scene {
         return { hint: HINTS.radar, clickable: false };
       case 'lives':
         return { hint: HINTS.lives, clickable: false };
+      case 'hqDirection':
+        return { hint: HINTS.hqDirection, clickable: false };
+      case 'damage':
+        return { hint: HINTS.damage, clickable: false };
+      case 'blocked':
+        return { hint: HINTS.blocked, clickable: false };
       case 'hiddenLines':
         return { hint: HINTS.hiddenLines, clickable: true };
       case 'webLink':

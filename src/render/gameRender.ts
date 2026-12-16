@@ -130,7 +130,26 @@ const RADAR_RIGHT = 0x17f;
 const RADAR_BOTTOM = 0x7f;
 
 /** HUD items under the mouse: the controls, and the scores and radar (tooltips only). */
-export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore' | 'radar' | 'lives';
+export type HudControl =
+  | 'hiddenLines'
+  | 'webLink'
+  | 'fullscreen'
+  | 'score'
+  | 'hiScore'
+  | 'radar'
+  | 'lives'
+  | HudPanel;
+
+/** Text panels of the original HUD (tooltips only, also while they are blank). */
+type HudPanel = 'hqDirection' | 'damage' | 'blocked';
+const HUD_PANELS: ReadonlyArray<{ id: HudPanel; col: number; row: number; cols: number; rows: number }> = [
+  // "E N E M Y / TO FRONT" (hqDirectionHud in enemies.ts)
+  { id: 'hqDirection', col: 9, row: 3, cols: 9, rows: 2 },
+  // "W A R N" and ENGINE / RUDDER / TURRET / GUN (original hud_damage_panel)
+  { id: 'damage', col: 0x16, row: 2, cols: 7, rows: 5 },
+  // "MOVEMENT / BLOCKED / BY OBJECT" (original player_collide)
+  { id: 'blocked', col: 0x34, row: 3, cols: 9, rows: 3 },
+];
 
 /** Spare-tank icons: row 3 from column 0x47 (see drawLives). */
 const LIVES_COL = 0x47;
@@ -141,7 +160,7 @@ const SCORE_AREA_RIGHT = 7 * 8;
 const HI_SCORE_AREA_LEFT = 72 * 8;
 const SCORE_AREA_BOTTOM = 20;
 
-/** HUD control under a logical screen point, for clicks and taps. */
+/** HUD item under a logical screen point, for clicks, taps and tooltips. */
 export function hudControlAt(x: number, y: number, hud: HudState): HudControl | null {
   // Generous areas (two rows high, from two columns left of the icon to the right edge)
   // so that they are easy to hit on phones. They meet but do not overlap.
@@ -154,6 +173,13 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
     if (x >= HI_SCORE_AREA_LEFT) return 'hiScore';
   }
   if (x >= RADAR_LEFT && x <= RADAR_RIGHT && y >= 0 && y <= RADAR_BOTTOM) return 'radar';
+  for (const p of HUD_PANELS) {
+    const left = (p.col - 1) * 8;
+    const top = (p.row - 1) * 16;
+    if (x >= left && x < left + p.cols * 8 && y >= top && y < top + p.rows * 16) {
+      return p.id;
+    }
+  }
   if (hit(LIVES_COL, LIVES_ROW)) return 'lives';
   if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
   // The globe and the full screen toggle share a row; the toggle's area starts where
