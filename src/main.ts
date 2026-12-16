@@ -34,6 +34,12 @@ if (touch) {
     if (document.hidden && scene instanceof GameScene) scene.pause();
   });
   enterFullscreenOnTouch();
+} else {
+  // Desktops: Esc in full screen only leaves full screen (the browser keeps the key from
+  // the page), so pause the game whenever full screen ends.
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && scene instanceof GameScene) scene.pause();
+  });
 }
 
 // Clicks on the game screen (HUD controls). On touch screens the controls' overlay

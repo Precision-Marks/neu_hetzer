@@ -26,11 +26,16 @@ const MOUNTAIN_Y = (() => {
   return h; // 129 entries, periodic (h[128] == h[0])
 })();
 
-/**
- * Draws the game screen. `webLink` shows the link to the project page under the checkbox
- * (the scene shows it in the demo and while paused only).
- */
-export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, webLink: boolean): void {
+/** Which HUD controls the scene shows (additions to the original HUD). */
+export interface HudState {
+  /** Link to the project page (the scene shows it in the demo and while paused only). */
+  webLink: boolean;
+  /** Full screen toggle: null = hidden, otherwise whether the page is full screen now. */
+  fullscreen: boolean | null;
+}
+
+/** Draws the game screen with the HUD controls in `hud`. */
+export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: HudState): void {
   const cam = g.cam;
   cam.viewAngle = g.player.viewAngle;
   cam.heightOffset = g.camHeight / 4;
@@ -66,7 +71,8 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, webLink:
   drawRadar(r, g);
   drawLives(r, g);
   drawCheckbox(r, CHECKBOX_COL, CHECKBOX_ROW, CHECKBOX_LABEL, opts.hiddenLines);
-  if (webLink) drawWebLink(r, WEB_LINK_COL, WEB_LINK_ROW, WEB_LINK_LABEL);
+  if (hud.webLink) drawWebLink(r, WEB_LINK_COL, WEB_LINK_ROW);
+  if (hud.fullscreen !== null) drawFullscreenToggle(r, FULLSCREEN_COL, FULLSCREEN_ROW, hud.fullscreen);
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
@@ -110,23 +116,30 @@ const CHECKBOX_ROW = 5;
 const CHECKBOX_LABEL = 'SOLID';
 const CHECKBOX_BRIGHTNESS = 0.95;
 
-/** Link to the project page, two rows under the checkbox (an addition to the HUD). */
+/** Link to the project page (globe icon), two rows under the checkbox (an addition to the HUD). */
 const WEB_LINK_COL = CHECKBOX_COL;
 const WEB_LINK_ROW = CHECKBOX_ROW + 2;
-const WEB_LINK_LABEL = 'WEB';
 
-export type HudControl = 'hiddenLines' | 'webLink';
+/** Full screen toggle, right of the globe on the same row (an addition to the HUD). */
+const FULLSCREEN_COL = WEB_LINK_COL + 3;
+const FULLSCREEN_ROW = WEB_LINK_ROW;
+
+export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen';
 
 /** HUD control under a logical screen point, for clicks and taps. */
-export function hudControlAt(x: number, y: number, webLink: boolean): HudControl | null {
+export function hudControlAt(x: number, y: number, hud: HudState): HudControl | null {
   // Generous areas (two rows high, from two columns left of the icon to the right edge)
   // so that they are easy to hit on phones. They meet but do not overlap.
-  const hit = (col: number, row: number): boolean => {
+  const hit = (col: number, row: number, endCol = Infinity): boolean => {
     const top = (row - 1.5) * 16;
-    return x >= (col - 2) * 8 && y >= top && y < top + 2 * 16;
+    return x >= (col - 2) * 8 && x < (endCol - 2) * 8 && y >= top && y < top + 2 * 16;
   };
   if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
-  if (webLink && hit(WEB_LINK_COL, WEB_LINK_ROW)) return 'webLink';
+  // The globe and the full screen toggle share a row; the toggle's area starts where
+  // the globe's ends.
+  const fullscreen = hud.fullscreen !== null;
+  if (hud.webLink && hit(WEB_LINK_COL, WEB_LINK_ROW, fullscreen ? FULLSCREEN_COL : Infinity)) return 'webLink';
+  if (fullscreen && hit(FULLSCREEN_COL, FULLSCREEN_ROW)) return 'fullscreen';
   return null;
 }
 
@@ -143,8 +156,8 @@ function drawCheckbox(r: VectorRenderer, col: number, row: number, label: string
   drawTextAt(r, col + 2, row, label, CHECKBOX_BRIGHTNESS);
 }
 
-/** Globe icon in a text cell (outline, meridian, equator and two parallels), then the label. */
-function drawWebLink(r: VectorRenderer, col: number, row: number, label: string): void {
+/** Globe icon in a text cell (outline, meridian, equator and two parallels). */
+function drawWebLink(r: VectorRenderer, col: number, row: number): void {
   const cx = (col - 1) * 8 + 4;
   const cy = (row - 1) * 16 + 8;
   const rad = 6;
@@ -164,7 +177,27 @@ function drawWebLink(r: VectorRenderer, col: number, row: number, label: string)
   const px = Math.sqrt(rad * rad - py * py);
   r.line(cx - px, cy - py, cx + px, cy - py, b);
   r.line(cx - px, cy + py, cx + px, cy + py, b);
-  drawTextAt(r, col + 2, row, label, b);
+}
+
+/**
+ * Full screen toggle icon in a text cell: four corner brackets, the same size as the globe.
+ * Not full screen: brackets on the corners of a square (enter). Full screen: brackets
+ * near the center with their corners pointing inward (exit).
+ */
+function drawFullscreenToggle(r: VectorRenderer, col: number, row: number, fullscreen: boolean): void {
+  const cx = (col - 1) * 8 + 4;
+  const cy = (row - 1) * 16 + 8;
+  const b = CHECKBOX_BRIGHTNESS;
+  const corner = fullscreen ? 2.5 : 6; // distance of each bracket's corner from the center
+  const arm = fullscreen ? 3.5 : -3.5; // arm end, relative to the corner (+ outward, - inward)
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const x = cx + sx * corner;
+      const y = cy + sy * corner;
+      r.line(x, y, x + sx * arm, y, b);
+      r.line(x, y, x, y + sy * arm, b);
+    }
+  }
 }
 
 /** Background mountain line brightness (0.55 x 2/3 x 1/2). */

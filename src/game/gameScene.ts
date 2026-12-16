@@ -8,7 +8,7 @@ import { Game } from './world';
 import { TextScreen } from './textScreen';
 import { initRound, gameStep, StepResult } from './round';
 import { playerTurretInput } from './player';
-import { drawGame, hudControlAt, type DrawOptions } from '../render/gameRender';
+import { drawGame, hudControlAt, type DrawOptions, type HudState } from '../render/gameRender';
 import { Beep } from '../audio/beep';
 import { parseFxPreset, spawnImpactFx } from './effects';
 import { cos256, sin256 } from '../core/angle';
@@ -146,13 +146,20 @@ export class GameScene implements Scene {
     this.g.text.put(PAUSE_COL, PAUSE_ROW, PAUSE_MSG, Color.White);
   }
 
-  /** The WEB link is shown in the demo and while paused, not during play (no stray taps). */
-  private get webLinkShown(): boolean {
-    return this.g.demo || this.paused;
+  /**
+   * HUD controls shown now. The WEB link is shown in the demo and while paused, not during
+   * play (no stray taps). The full screen toggle is for desktops only: touch screens go
+   * full screen by themselves (see main.ts), and iPhone Safari has no Fullscreen API.
+   */
+  private get hud(): HudState {
+    return {
+      webLink: this.g.demo || this.paused,
+      fullscreen: this.touch || !document.fullscreenEnabled ? null : document.fullscreenElement !== null,
+    };
   }
 
   tap(x: number, y: number): boolean {
-    const control = hudControlAt(x, y, this.webLinkShown);
+    const control = hudControlAt(x, y, this.hud);
     if (control === 'hiddenLines') {
       const on = !this.drawOpts.hiddenLines;
       this.drawOpts.hiddenLines = on;
@@ -163,13 +170,19 @@ export class GameScene implements Scene {
       this.webLinkPressed = true;
       return true;
     }
+    if (control === 'fullscreen') {
+      // A mouse press carries user activation, so this can run on press.
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => {});
+      return true;
+    }
     return false;
   }
 
   release(x: number, y: number): void {
     if (!this.webLinkPressed) return;
     this.webLinkPressed = false;
-    if (hudControlAt(x, y, this.webLinkShown) === 'webLink') {
+    if (hudControlAt(x, y, this.hud) === 'webLink') {
       window.open(WEB_LINK_URL, '_blank', 'noopener');
     }
   }
@@ -202,7 +215,7 @@ export class GameScene implements Scene {
   }
 
   draw(r: VectorRenderer): void {
-    drawGame(r, this.g, this.drawOpts, this.webLinkShown);
+    drawGame(r, this.g, this.drawOpts, this.hud);
     if (this.debug) {
       const g = this.g;
       const p = g.player;
