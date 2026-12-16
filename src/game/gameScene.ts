@@ -3,7 +3,7 @@
 import type { Scene } from '../scene';
 import { Color, type VectorRenderer } from '../render/vector';
 import { Input, IN_FIRE } from '../core/input';
-import { STEP_SEC } from '../core/timing';
+import { K, STEP_SEC } from '../core/timing';
 import { Game } from './world';
 import { TextScreen } from './textScreen';
 import { initRound, gameStep, StepResult } from './round';
@@ -217,6 +217,10 @@ export class GameScene implements Scene {
       return;
     }
 
+    // gameStep (which fades the screen flash) does not run on the high score screens: fade
+    // it here, or the flash of the last hit would stay on behind them.
+    if (this.mode !== 'game' && g.flashTimer > 0) g.flashTimer = Math.max(0, g.flashTimer - K);
+
     if (this.mode === 'entry') {
       this.updateEntry(pressed, typed);
       return;
@@ -285,7 +289,10 @@ export class GameScene implements Scene {
     const control = hudControlAt(x, y, this.hud);
     if (control === 'hiScore' && this.rankingClickable) {
       this.refreshWorld();
-      this.showRanking([{ kind: 'your', highlight: null }, { kind: 'world', posted: false }]);
+      // On the YOUR page, go on to the WORLD page; otherwise start over from YOUR.
+      const page = this.mode === 'ranking' ? this.pages[this.pageIndex] : undefined;
+      if (page?.kind === 'your' && this.world) this.showRanking([{ kind: 'world', posted: false }]);
+      else this.showRanking([{ kind: 'your', highlight: null }, { kind: 'world', posted: false }]);
       return true;
     }
     if (control === 'hiddenLines') {
