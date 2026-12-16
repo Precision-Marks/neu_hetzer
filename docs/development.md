@@ -57,7 +57,7 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 | `npm run typecheck` | 型チェックだけを行う |
 | `npx tsx tools/simulate.ts [steps] [inputBits] [demo0/1]` | ブラウザなしでゲームロジックを走らせ、状態を表示する |
 
-`main` にプッシュするたびに、[.github/workflows/deploy.yml](../.github/workflows/deploy.yml) がビルドして GitHub Pages（https://tinoue.github.io/neu_hetzer/）に公開する。
+[.github/workflows/deploy.yml](../.github/workflows/deploy.yml) がビルドして GitHub Pages（https://precision-marks.github.io/neu_hetzer/）に公開する。リポジトリを Precision-Marks に移したため、`main` へのプッシュによる自動デプロイは当面止めてある。公開したいときは Actions タブから手動で実行する（`workflow_dispatch`）。
 
 アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。ビーコンのタグは [vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込むため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある。空にすると埋め込まれない。
 

@@ -34,7 +34,7 @@ const STARTUP_DEMO_MISSION = 6;
 /** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 /** Project README opened by the WEB link on the HUD (demo and pause only). */
-const WEB_LINK_URL = 'https://github.com/tinoue/neu_hetzer/blob/main/README.md';
+const WEB_LINK_URL = 'https://github.com/Precision-Marks/neu_hetzer/blob/main/README.md';
 
 export class GameScene implements Scene {
   private beep = new Beep();

@@ -6,9 +6,9 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tinoue/neu_hetzer.git"
+    "url": "https://github.com/Precision-Marks/neu_hetzer.git"
   },
-  "homepage": "https://tinoue.github.io/neu_hetzer/",
+  "homepage": "https://precision-marks.github.io/neu_hetzer/",
   "type": "module",
   "scripts": {
     "dev": "vite",

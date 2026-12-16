@@ -1,9 +1,9 @@
-# Build with Vite and publish dist/ to GitHub Pages on every push to main.
+# Build with Vite and publish dist/ to GitHub Pages.
+# Automatic deployment on push to main is disabled for now (after the move to
+# Precision-Marks); run it by hand from the Actions tab if needed.
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
