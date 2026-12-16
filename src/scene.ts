@@ -9,6 +9,6 @@ export interface Scene {
   tap?(x: number, y: number): boolean;
   /** Release of a click or tap (with user activation, so it may open a window). */
   release?(x: number, y: number): void;
-  /** Tooltip for the mouse at a logical screen point; '' for none. */
-  hint?(x: number, y: number): string;
+  /** What is under the mouse at a logical screen point: tooltip ('' for none) and clickability. */
+  hover?(x: number, y: number): { hint: string; clickable: boolean };
 }

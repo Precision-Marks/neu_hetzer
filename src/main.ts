@@ -65,20 +65,24 @@ window.addEventListener('touchend', (e) => {
   if (t) releaseScreen(t.clientX, t.clientY);
 });
 
-// Tooltips for the HUD controls under the mouse (the canvas title). Checked every frame,
-// since the controls change without the mouse moving (WEB link hidden in play, full screen).
+// Tooltips (the canvas title) and the hand cursor for the HUD items under the mouse.
+// Checked every frame, since the items change without the mouse moving (WEB link hidden
+// in play, full screen).
 let mouse: { x: number; y: number } | null = null;
 canvas.addEventListener('pointermove', (e) => {
   mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
 });
 canvas.addEventListener('pointerleave', () => (mouse = null));
-function updateHint(): void {
-  let text = '';
-  if (mouse && scene.hint) {
+function updateHover(): void {
+  let hint = '';
+  let clickable = false;
+  if (mouse && scene.hover) {
     const p = renderer.toLogical(mouse.x, mouse.y);
-    text = scene.hint(p.x, p.y);
+    ({ hint, clickable } = scene.hover(p.x, p.y));
   }
-  if (canvas.title !== text) canvas.title = text;
+  if (canvas.title !== hint) canvas.title = hint;
+  const cursor = clickable ? 'pointer' : '';
+  if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
 }
 
 /**
@@ -132,7 +136,7 @@ function frame(now: number): void {
   if (steps > 0) {
     scene.draw(renderer);
     renderer.flush();
-    updateHint();
+    updateHover();
   }
   requestAnimationFrame(frame);
 }

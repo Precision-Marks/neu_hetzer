@@ -209,21 +209,21 @@ export class GameScene implements Scene {
     }
   }
 
-  hint(x: number, y: number): string {
+  hover(x: number, y: number): { hint: string; clickable: boolean } {
     const hud = this.hud;
     switch (hudControlAt(x, y, hud)) {
       case 'score':
-        return this.g.demo ? HINTS.lastScore : HINTS.score;
+        return { hint: this.g.demo ? HINTS.lastScore : HINTS.score, clickable: false };
       case 'hiScore':
-        return HINTS.hiScore;
+        return { hint: HINTS.hiScore, clickable: false };
       case 'hiddenLines':
-        return HINTS.hiddenLines;
+        return { hint: HINTS.hiddenLines, clickable: true };
       case 'webLink':
-        return HINTS.webLink;
+        return { hint: HINTS.webLink, clickable: true };
       case 'fullscreen':
-        return hud.fullscreen ? HINTS.exitFullscreen : HINTS.enterFullscreen;
+        return { hint: hud.fullscreen ? HINTS.exitFullscreen : HINTS.enterFullscreen, clickable: true };
       default:
-        return '';
+        return { hint: '', clickable: false };
     }
   }
 
