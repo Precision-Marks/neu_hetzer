@@ -42,6 +42,7 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       score: 'スコア（1 万点で 1 機、以後 10 万点ごとに 1 機増える）',
       lastScore: '前回のゲームのスコア',
       hiScore: 'ハイスコア（このブラウザに保存）',
+      radar: 'レーダー表示。扇状の部分が砲塔の向き（見ている向き）を表す',
       hiddenLines: '陰線処理: 物体の陰になる線を消す',
       webLink: 'このゲームの説明を開く',
       enterFullscreen: '全画面にする',
@@ -51,6 +52,7 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       score: 'Score (extra tank at 10,000, then every 100,000)',
       lastScore: 'Score of the last game',
       hiScore: 'High score (saved in this browser)',
+      radar: 'Radar. The fan shows where the turret (your view) is facing.',
       hiddenLines: 'Hidden line removal: hide lines behind objects',
       webLink: "Open this game's description",
       enterFullscreen: 'Full screen',
@@ -216,6 +218,8 @@ export class GameScene implements Scene {
         return { hint: this.g.demo ? HINTS.lastScore : HINTS.score, clickable: false };
       case 'hiScore':
         return { hint: HINTS.hiScore, clickable: false };
+      case 'radar':
+        return { hint: HINTS.radar, clickable: false };
       case 'hiddenLines':
         return { hint: HINTS.hiddenLines, clickable: true };
       case 'webLink':

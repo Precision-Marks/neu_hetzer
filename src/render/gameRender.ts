@@ -45,7 +45,7 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: Hud
   drawViewFrame(r);
   // Radar top edge on the original pixel row 0, whose center is y = 0.5; at y = 0 half
   // of the beam would fall off the top of the screen.
-  r.rect(0x100, 0.5, 0x17f, 0x7f, 0.85);
+  r.rect(RADAR_LEFT, 0.5, RADAR_RIGHT, RADAR_BOTTOM, 0.85);
 
   // Everything on the 3D view is drawn in the original view coordinates.
   beginView(r);
@@ -124,8 +124,13 @@ const WEB_LINK_ROW = CHECKBOX_ROW + 2;
 const FULLSCREEN_COL = WEB_LINK_COL + 3;
 const FULLSCREEN_ROW = WEB_LINK_ROW;
 
-/** HUD items under the mouse: the controls, and the scores (tooltips only). */
-export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore';
+/** Radar frame (original screen coordinates). */
+const RADAR_LEFT = 0x100;
+const RADAR_RIGHT = 0x17f;
+const RADAR_BOTTOM = 0x7f;
+
+/** HUD items under the mouse: the controls, and the scores and radar (tooltips only). */
+export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore' | 'radar';
 
 /** Score (columns 1-6) and high score (74-79) on row 1, with a little margin. */
 const SCORE_AREA_RIGHT = 7 * 8;
@@ -144,6 +149,7 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
     if (x < SCORE_AREA_RIGHT) return 'score';
     if (x >= HI_SCORE_AREA_LEFT) return 'hiScore';
   }
+  if (x >= RADAR_LEFT && x <= RADAR_RIGHT && y >= 0 && y <= RADAR_BOTTOM) return 'radar';
   if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
   // The globe and the full screen toggle share a row; the toggle's area starts where
   // the globe's ends.
