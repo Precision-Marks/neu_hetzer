@@ -61,7 +61,7 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
   - Cube: turns on hidden line removal, which the original did not have. It is on by default; turn it off to see the original see-through wireframes. The icon shows what a click does: a see-through cube while it is on, a solid cube while it is off. Your browser remembers the setting.
   - Corner brackets (computers only): switches to full screen and back. Leaving full screen pauses the game.
   - Circled i (in the demo and while paused only): opens the game's About page, the web version of this README.
-- High score tables were added: your own top 30, kept in your browser (YOUR HI-SCORE), and this month's top 30 online (WORLD HI-SCORE, reset on the 1st of every month). Make either one and you enter three initials after the game over: pick each letter with ← → and FIRE, or type it on the keyboard. Your last initials are filled in, so if they stay the same, just press FIRE three times. The tables show between demo rounds, and your own scores stand out in the WORLD table.
+- High score tables were added: your own top 30, kept in your browser (YOUR HI-SCORE), and this month's top 30 online (WORLD HI-SCORE, reset on the 1st of every month). Make either one and you enter three initials after the game over: pick each letter with ← → and FIRE, or type it on the keyboard. Your last initials are filled in, so if they stay the same, just press FIRE three times. The tables show between demo rounds, with your own scores in white in the WORLD table. In the demo, click (or tap) the high score at the top right to show them at once.
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 

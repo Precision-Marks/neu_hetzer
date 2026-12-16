@@ -5,7 +5,7 @@
 
 import { Color } from '../render/vector';
 import { TABLE_SIZE, type ScoreEntry } from './hiscoreTable';
-import { TextColor, TextScreen } from './textScreen';
+import { TextScreen } from './textScreen';
 
 /** Rows of the text screen (original numbering) on the 3D view, blanked for these screens. */
 export const VIEW_TEXT_FIRST = 9;
@@ -27,8 +27,8 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 export interface RankingView {
   title: string;
   entries: readonly ScoreEntry[];
-  /** Color of entry i (empty slots are always dim). */
-  colorOf: (i: number, e: ScoreEntry) => TextColor;
+  /** Color of entry i (empty slots are always green). */
+  colorOf: (i: number, e: ScoreEntry) => Color;
   /** Shown instead of the table (TRANSMITTING... and the like). */
   message?: string;
   prompt: string;
@@ -54,7 +54,7 @@ export function drawRanking(text: TextScreen, v: RankingView): void {
       const row = RANK_FIRST_ROW + (i % RANK_ROWS);
       const name = e ? e.n : '...';
       const score = String(e ? e.s : 0).padStart(6, '0');
-      text.put(col, row, `${String(i + 1).padStart(2)}  ${name}  ${score}`, e ? v.colorOf(i, e) : TextColor.DimGreen);
+      text.put(col, row, `${String(i + 1).padStart(2)}  ${name}  ${score}`, e ? v.colorOf(i, e) : Color.Green);
     }
   }
   text.putCentered(RANK_PROMPT_ROW, v.prompt, Color.White);

@@ -15,7 +15,6 @@ import { cos256, sin256 } from '../core/angle';
 import { insertEntry, rankFor, MAX_SCORE, type ScoreEntry } from './hiscoreTable';
 import { loadInitials, loadLocalScores, saveInitials, saveLocalScores } from './hiscoreStore';
 import { InitialsEntry, VIEW_TEXT_FIRST, VIEW_TEXT_LAST, YOUR_TITLE, drawRanking, worldTitle } from './hiscoreScreens';
-import { TextColor } from './textScreen';
 import { fetchWorld, postWorld, type WorldBoard } from '../net/worldScores';
 
 const CONTROLS_GUIDE = '↑↓←→: MOVE   Z/X: TURRET   SPACE: FIRE';
@@ -64,6 +63,7 @@ const HINTS = LANG_JA
       score: 'スコア（1 万点で 1 機、以後 10 万点ごとに 1 機増える）',
       lastScore: '前回のゲームのスコア',
       hiScore: 'ハイスコア（このブラウザに保存）',
+      showRanking: 'ハイスコア（このブラウザに保存）。クリックでランキングを表示',
       radar: 'レーダー表示。扇状の部分が砲塔の向き（見ている向き）を表す',
       lives: 'HETZER の残り台数',
       hqDirection: '敵司令部への方向',
@@ -80,6 +80,7 @@ const HINTS = LANG_JA
       score: 'Score (extra tank at 10,000, then every 100,000)',
       lastScore: 'Score of the last game',
       hiScore: 'High score (saved in this browser)',
+      showRanking: 'High score (saved in this browser). Click to show the rankings',
       radar: 'Radar. The fan shows where the turret (your view) is facing.',
       lives: 'Spare HETZERs',
       hqDirection: 'Direction to the enemy HQ',
@@ -275,8 +276,18 @@ export class GameScene implements Scene {
     };
   }
 
+  /** In the demo (also during its ranking), the high score on the HUD starts the ranking pages. */
+  private get rankingClickable(): boolean {
+    return this.g.demo && this.mode !== 'entry';
+  }
+
   tap(x: number, y: number): boolean {
     const control = hudControlAt(x, y, this.hud);
+    if (control === 'hiScore' && this.rankingClickable) {
+      this.refreshWorld();
+      this.showRanking([{ kind: 'your', highlight: null }, { kind: 'world', posted: false }]);
+      return true;
+    }
     if (control === 'hiddenLines') {
       const on = !this.drawOpts.hiddenLines;
       this.drawOpts.hiddenLines = on;
@@ -310,7 +321,9 @@ export class GameScene implements Scene {
       case 'score':
         return { hint: this.g.demo || this.mode !== 'game' ? HINTS.lastScore : HINTS.score, clickable: false };
       case 'hiScore':
-        return { hint: HINTS.hiScore, clickable: false };
+        return this.rankingClickable
+          ? { hint: HINTS.showRanking, clickable: true }
+          : { hint: HINTS.hiScore, clickable: false };
       case 'radar':
         return { hint: HINTS.radar, clickable: false };
       case 'lives':
@@ -488,7 +501,8 @@ export class GameScene implements Scene {
       });
       return;
     }
-    // WORLD: this player's new entry in white, entries also in YOUR HI-SCORE in green.
+    // WORLD: this player's scores in white: the new entry, and the entries also in YOUR
+    // HI-SCORE (same initials and score; a stranger's equal entry may match too).
     const yours = new Set(this.localScores.map((e) => `${e.n}:${e.s}`));
     const posted = page.posted ? this.worldPost : null;
     const highlight = posted === 'done' ? this.worldPostRank : null;
@@ -496,7 +510,7 @@ export class GameScene implements Scene {
     drawRanking(this.g.overlay, {
       title: board ? worldTitle(board.month) : 'WORLD HI-SCORE',
       entries: board?.scores ?? [],
-      colorOf: (i, e) => (i === highlight ? Color.White : yours.has(`${e.n}:${e.s}`) ? Color.Green : TextColor.DimGreen),
+      colorOf: (i, e) => (i === highlight || yours.has(`${e.n}:${e.s}`) ? Color.White : Color.Green),
       message: posted === 'sending' ? 'TRANSMITTING...' : posted === 'failed' ? 'TRANSMISSION FAILED' : undefined,
       prompt,
     });

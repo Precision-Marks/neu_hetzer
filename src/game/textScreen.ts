@@ -15,19 +15,10 @@ import { textDisplayRow } from '../render/view3d';
 export const TEXT_COLS = 80;
 export const TEXT_ROWS = 25;
 
-/**
- * Text colors: the phosphor colors plus a dimmed green (an addition, for the ranking
- * tables of docs/hiscore.md). Color values are TextColor values, so Color.* works here.
- */
-export const TextColor = { Green: Color.Green, White: Color.White, DimGreen: 2 } as const;
-export type TextColor = (typeof TextColor)[keyof typeof TextColor];
-/** Brightness of DimGreen relative to the other text. */
-const DIM_FACTOR = 0.45;
-
 export class TextScreen {
   private rows: string[][] = [];
   /** Per-cell color (an extension: the original text screen here was all one color). */
-  private colors: TextColor[][] = [];
+  private colors: Color[][] = [];
 
   /**
    * @param rowCount number of rows
@@ -42,7 +33,7 @@ export class TextScreen {
 
   clear(): void {
     this.rows = Array.from({ length: this.rowCount }, () => new Array<string>(TEXT_COLS).fill(' '));
-    this.colors = Array.from({ length: this.rowCount }, () => new Array<TextColor>(TEXT_COLS).fill(Color.Green));
+    this.colors = Array.from({ length: this.rowCount }, () => new Array<Color>(TEXT_COLS).fill(Color.Green));
   }
 
   /** Blank rows first..last (1-based, inclusive). */
@@ -60,12 +51,12 @@ export class TextScreen {
   }
 
   /** Write text centered on the screen. */
-  putCentered(row: number, text: string, color: TextColor = Color.Green): void {
+  putCentered(row: number, text: string, color: Color = Color.Green): void {
     this.put(TextScreen.centerCol(text.length), row, text, color);
   }
 
   /** Write text at (col, row), 1-based like gotoxy(). */
-  put(col: number, row: number, text: string, color: TextColor = Color.Green): void {
+  put(col: number, row: number, text: string, color: Color = Color.Green): void {
     const r = this.rows[row - 1];
     const cr = this.colors[row - 1];
     if (!r) return;
@@ -87,10 +78,7 @@ export class TextScreen {
       for (let c = 0; c <= TEXT_COLS; c++) {
         const ch = c < TEXT_COLS ? line[c] : ' ';
         if (start >= 0 && (ch === ' ' || cols[c] !== cols[start])) {
-          const color = cols[start];
-          const dim = color === TextColor.DimGreen;
-          drawTextAt(r, start + 1, this.displayRow(row + 1), line.slice(start, c).join(''),
-            dim ? brightness * DIM_FACTOR : brightness, dim ? Color.Green : color);
+          drawTextAt(r, start + 1, this.displayRow(row + 1), line.slice(start, c).join(''), brightness, cols[start]);
           start = -1;
         }
         if (ch !== ' ' && start < 0) start = c;
