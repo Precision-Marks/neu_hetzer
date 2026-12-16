@@ -33,9 +33,15 @@ export interface RateLimiterLike {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
-/** An entry as kept in KV: `h` is the tag of the IP that posted it (absent: no cap). */
+/**
+ * An entry as kept in KV. `h` is the tag of the IP that posted it (absent: no cap). `t` is
+ * when it was posted, in seconds since the epoch (absent in entries older than this
+ * field); nothing reads it yet, it is kept for later uses such as tables by other periods.
+ * Neither is sent to clients.
+ */
 interface StoredEntry extends ScoreEntry {
   h?: string;
+  t?: number;
 }
 
 /** Month of `now` in UTC, as YYYY-MM. */
@@ -69,14 +75,17 @@ async function load(kv: KvLike, key: string): Promise<StoredEntry[]> {
   return x
     .filter(isValidEntry)
     .map((e): StoredEntry => {
-      const h = (e as { h?: unknown }).h;
-      return typeof h === 'string' ? { n: e.n, s: e.s, h } : { n: e.n, s: e.s };
+      const { h, t } = e as { h?: unknown; t?: unknown };
+      const entry: StoredEntry = { n: e.n, s: e.s };
+      if (typeof h === 'string') entry.h = h;
+      if (typeof t === 'number' && Number.isInteger(t)) entry.t = t;
+      return entry;
     })
     .sort((a, b) => b.s - a.s) // stable: equal scores keep their order
     .slice(0, TABLE_SIZE);
 }
 
-/** The table as clients see it: no tags. */
+/** The table as clients see it: initials and scores only. */
 function publicTable(list: readonly StoredEntry[]): ScoreEntry[] {
   return list.map(({ n, s }) => ({ n, s }));
 }
@@ -135,7 +144,8 @@ export async function handleScores(request: Request, kv: KvLike, now: Date, limi
     }
     if (!isValidEntry(body)) return json({ error: 'bad entry' }, 400);
     if (!isPossibleScore(body.s)) return json({ month, scores: publicTable(await load(kv, key)), rank: null });
-    const entry: StoredEntry = ip === null ? { n: body.n, s: body.s } : { n: body.n, s: body.s, h: await ipTag(ip, month) };
+    const entry: StoredEntry = { n: body.n, s: body.s, t: Math.floor(now.getTime() / 1000) };
+    if (ip !== null) entry.h = await ipTag(ip, month);
     const { list, rank } = insertCapped(await load(kv, key), entry);
     if (rank !== null) await kv.put(key, JSON.stringify(list));
     return json({ month, scores: publicTable(list), rank });
