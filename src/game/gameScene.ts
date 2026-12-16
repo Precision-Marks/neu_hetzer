@@ -36,6 +36,21 @@ const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 /** Project README opened by the WEB link on the HUD (demo and pause only). */
 const WEB_LINK_URL = 'https://github.com/Precision-Marks/neu_hetzer/blob/main/README.md';
 
+/** Tooltips of the HUD controls (additions to the original), after the browser's language. */
+const HINTS = navigator.language.toLowerCase().startsWith('ja')
+  ? {
+      hiddenLines: '陰線処理: 物体の陰になる線を消す（OFF で原作どおりのワイヤフレーム）',
+      webLink: 'このゲームの説明を開く',
+      enterFullscreen: '全画面にする',
+      exitFullscreen: '全画面を終了（Esc キーでも終了）',
+    }
+  : {
+      hiddenLines: 'Hidden line removal: hide lines behind objects (off = the original see-through wireframes)',
+      webLink: "Open this game's description",
+      enterFullscreen: 'Full screen',
+      exitFullscreen: 'Exit full screen (Esc also works)',
+    };
+
 export class GameScene implements Scene {
   private beep = new Beep();
   private g = new Game(this.beep);
@@ -184,6 +199,20 @@ export class GameScene implements Scene {
     this.webLinkPressed = false;
     if (hudControlAt(x, y, this.hud) === 'webLink') {
       window.open(WEB_LINK_URL, '_blank', 'noopener');
+    }
+  }
+
+  hint(x: number, y: number): string {
+    const hud = this.hud;
+    switch (hudControlAt(x, y, hud)) {
+      case 'hiddenLines':
+        return HINTS.hiddenLines;
+      case 'webLink':
+        return HINTS.webLink;
+      case 'fullscreen':
+        return hud.fullscreen ? HINTS.exitFullscreen : HINTS.enterFullscreen;
+      default:
+        return '';
     }
   }
 

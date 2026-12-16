@@ -65,6 +65,22 @@ window.addEventListener('touchend', (e) => {
   if (t) releaseScreen(t.clientX, t.clientY);
 });
 
+// Tooltips for the HUD controls under the mouse (the canvas title). Checked every frame,
+// since the controls change without the mouse moving (WEB link hidden in play, full screen).
+let mouse: { x: number; y: number } | null = null;
+canvas.addEventListener('pointermove', (e) => {
+  mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+});
+canvas.addEventListener('pointerleave', () => (mouse = null));
+function updateHint(): void {
+  let text = '';
+  if (mouse && scene.hint) {
+    const p = renderer.toLogical(mouse.x, mouse.y);
+    text = scene.hint(p.x, p.y);
+  }
+  if (canvas.title !== text) canvas.title = text;
+}
+
 /**
  * In the browser (not the installed app, which is full screen already), go full screen
  * on a touch, and again on the next touch after leaving it (back gesture). It must run
@@ -116,6 +132,7 @@ function frame(now: number): void {
   if (steps > 0) {
     scene.draw(renderer);
     renderer.flush();
+    updateHint();
   }
   requestAnimationFrame(frame);
 }
