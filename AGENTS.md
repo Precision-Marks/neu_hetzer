@@ -97,4 +97,4 @@ public/                  PWA manifest, service worker (sw.js), icons (tools/make
 ## Git and deployment
 
 - Commit messages: an imperative summary line, then a short bullet list of what changed.
-- The repository lives at https://github.com/Precision-Marks/neu_hetzer. Automatic deployment is disabled for now: `.github/workflows/deploy.yml` builds and publishes to GitHub Pages (https://precision-marks.github.io/neu_hetzer/) only when run by hand (`workflow_dispatch`). `vite.config.ts` uses `base: './'`; keep it so that the build works under the repository subpath.
+- The repository lives at https://github.com/Precision-Marks/neu_hetzer. Automatic deployment is disabled for now: `.github/workflows/deploy.yml` builds and publishes to GitHub Pages (https://precision-marks.github.io/neu_hetzer/) only when run by hand (`workflow_dispatch`). The site is also deployed to Cloudflare Workers as static assets: Workers Builds runs `npm run build` and `npx wrangler deploy` with `wrangler.jsonc`. Cloudflare injects the Web Analytics beacon, so the build adds none. `vite.config.ts` uses `base: './'`; keep it so that the build works under the repository subpath.

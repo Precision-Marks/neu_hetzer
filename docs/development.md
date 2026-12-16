@@ -59,7 +59,9 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) がビルドして GitHub Pages（https://precision-marks.github.io/neu_hetzer/）に公開する。リポジトリを Precision-Marks に移したため、`main` へのプッシュによる自動デプロイは当面止めてある。公開したいときは Actions タブから手動で実行する（`workflow_dispatch`）。
 
-アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。ビーコンのタグは [vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込むため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある。空にすると埋め込まれない。
+Cloudflare Workers にも公開する。Workers Builds が Git 連携で `npm run build` を実行し、続けて `npx wrangler deploy` で `dist/` を静的アセットとして上げる。設定は [wrangler.jsonc](../wrangler.jsonc) にある。`name` はダッシュボードの Worker 名と一致させること。
+
+アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。ビーコンは Cloudflare が配信時に埋め込むので、ビルドには含めない。開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。
 
 ### デバッグ用 URL パラメータ
 

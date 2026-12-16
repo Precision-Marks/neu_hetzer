@@ -6,3 +6,4 @@ analysis/capture/
 __pycache__/
 analysis/ghidra_out/headless.log
 org/
+.wrangler/
