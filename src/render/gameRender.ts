@@ -27,8 +27,8 @@ const MOUNTAIN_Y = (() => {
 
 /** Which HUD controls the scene shows (additions to the original HUD). */
 export interface HudState {
-  /** Link to the project page (the scene shows it in the demo and while paused only). */
-  webLink: boolean;
+  /** Link to the About page (the scene shows it in the demo and while paused only). */
+  info: boolean;
   /** Full screen toggle: null = hidden, otherwise whether the page is full screen now. */
   fullscreen: boolean | null;
 }
@@ -74,7 +74,7 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: Hud
     // hidden line removal is on (click to turn it off), solid while it is off.
     if (id === 'hiddenLines') drawCube(r, col, ICON_ROW, !opts.hiddenLines);
     else if (id === 'fullscreen') drawFullscreenToggle(r, col, ICON_ROW, hud.fullscreen === true);
-    else drawWebLink(r, col, ICON_ROW);
+    else drawInfo(r, col, ICON_ROW);
   }
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
@@ -115,8 +115,8 @@ function drawLives(r: VectorRenderer, g: Game): void {
 
 /**
  * Icons added to the HUD, in a row under the spare tanks, three columns apart: hidden
- * line removal (cube), full screen (desktops only) and the project page (globe, in the
- * demo and while paused only). The globe comes last, so the others stay put when it
+ * line removal (cube), full screen (desktops only) and the About page (circled i, in the
+ * demo and while paused only). The circled i comes last, so the others stay put when it
  * comes and goes.
  */
 const ICON_COL = 0x47;
@@ -124,13 +124,13 @@ const ICON_ROW = 5;
 const ICON_STEP = 3;
 const ICON_BRIGHTNESS = 0.95;
 
-type HudIcon = 'hiddenLines' | 'fullscreen' | 'webLink';
+type HudIcon = 'hiddenLines' | 'fullscreen' | 'info';
 
 /** The icons shown now, left to right, with their text columns. */
 function hudIcons(hud: HudState): Array<{ id: HudIcon; col: number }> {
   const ids: HudIcon[] = ['hiddenLines'];
   if (hud.fullscreen !== null) ids.push('fullscreen');
-  if (hud.webLink) ids.push('webLink');
+  if (hud.info) ids.push('info');
   return ids.map((id, i) => ({ id, col: ICON_COL + i * ICON_STEP }));
 }
 
@@ -200,7 +200,7 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
 }
 
 /**
- * Hidden line removal icon: a cube in oblique view, the same size as the globe. Solid: the
+ * Hidden line removal icon: a cube in oblique view, the same size as the circled i. Solid: the
  * nine visible edges only. Otherwise all twelve, the three hidden ones too (see-through).
  */
 function drawCube(r: VectorRenderer, col: number, row: number, solid: boolean): void {
@@ -227,31 +227,29 @@ function drawCube(r: VectorRenderer, col: number, row: number, solid: boolean): 
   }
 }
 
-/** Globe icon in a text cell (outline, meridian, equator and two parallels). */
-function drawWebLink(r: VectorRenderer, col: number, row: number): void {
+/**
+ * Info icon in a text cell: a lowercase i in a circle, the common sign for "about / help".
+ * The i has a dot, a stem with a short flag at its top left, and a foot serif.
+ */
+function drawInfo(r: VectorRenderer, col: number, row: number): void {
   const cx = (col - 1) * 8 + 4;
   const cy = (row - 1) * 16 + 8;
   const rad = 6;
   const b = ICON_BRIGHTNESS;
-  const ellipse = (rx: number): void => {
-    const n = 16;
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * 2 * Math.PI;
-      const a1 = ((i + 1) / n) * 2 * Math.PI;
-      r.line(cx + rx * Math.cos(a0), cy + rad * Math.sin(a0), cx + rx * Math.cos(a1), cy + rad * Math.sin(a1), b);
-    }
-  };
-  ellipse(rad);
-  ellipse(rad * 0.45);
-  r.line(cx - rad, cy, cx + rad, cy, b);
-  const py = rad * 0.55;
-  const px = Math.sqrt(rad * rad - py * py);
-  r.line(cx - px, cy - py, cx + px, cy - py, b);
-  r.line(cx - px, cy + py, cx + px, cy + py, b);
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI;
+    const a1 = ((i + 1) / n) * 2 * Math.PI;
+    r.line(cx + rad * Math.cos(a0), cy + rad * Math.sin(a0), cx + rad * Math.cos(a1), cy + rad * Math.sin(a1), b);
+  }
+  r.dot(cx, cy - 3, 1, b); // dot
+  r.line(cx - 1, cy - 0.5, cx, cy - 0.5, b); // flag
+  r.line(cx, cy - 0.5, cx, cy + 3, b); // stem
+  r.line(cx - 1.5, cy + 3, cx + 1.5, cy + 3, b); // foot
 }
 
 /**
- * Full screen toggle icon in a text cell: four corner brackets, the same size as the globe.
+ * Full screen toggle icon in a text cell: four corner brackets, the same size as the circled i.
  * Not full screen: brackets on the corners of a square (enter). Full screen: brackets
  * near the center with their corners pointing inward (exit).
  */

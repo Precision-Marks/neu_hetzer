@@ -60,7 +60,7 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
 - A row of icons sits under the spare tanks. Hover over one to see what it does.
   - Cube: turns on hidden line removal, which the original did not have. It is on by default; turn it off to see the original see-through wireframes. The icon shows what a click does: a see-through cube while it is on, a solid cube while it is off. Your browser remembers the setting.
   - Corner brackets (computers only): switches to full screen and back. Leaving full screen pauses the game.
-  - Globe (in the demo and while paused only): opens the game's About page, the web version of this README.
+  - Circled i (in the demo and while paused only): opens the game's About page, the web version of this README.
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 

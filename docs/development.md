@@ -67,7 +67,7 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 ゲームの紹介ページは、[tools/aboutPages.ts](../tools/aboutPages.ts) の Vite プラグインがビルド時に README から生成する。英語版 `about/` は README.en.md から、日本語版 `ja/about/` は README.md から作る。内容を直すときは README を直せばよい（2 つの README を揃える運用はそのまま）。黒地に緑の文字のスタイルも同じファイルにある。README 内のリンクは生成時に書き換える。もう一方の README は対応する紹介ページへ、`docs/images/` の画像はサイトの `images/` へ、それ以外の相対リンク（`docs/*.md`、`LICENSE` など）は GitHub 上のファイルへ向ける。ゲームの URL（https://hetzer.precision-marks.com/）へのリンクは相対リンクにする。ページの末尾には、親サイトのプライバシーポリシー、GitHub、Precision Marks へのリンクを置く。
 
-同じプラグインが `sitemap.xml` と `robots.txt` も出力する。開発サーバでも同じパス（http://localhost:5173/about/ など）で確認できる。HUD の地球アイコンは、ブラウザの言語設定に合わせてどちらかの紹介ページを開く。
+同じプラグインが `sitemap.xml` と `robots.txt` も出力する。開発サーバでも同じパス（http://localhost:5173/about/ など）で確認できる。HUD の「丸に i」のアイコンは、ブラウザの言語設定に合わせてどちらかの紹介ページを開く。
 
 ### デバッグ用 URL パラメータ
 

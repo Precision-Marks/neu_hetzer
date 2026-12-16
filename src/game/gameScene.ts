@@ -36,10 +36,10 @@ const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 /** The browser's language is Japanese: picks the language of the hints and the About page. */
 const LANG_JA = navigator.language.toLowerCase().startsWith('ja');
 /**
- * About page opened by the WEB link on the HUD (demo and pause only), relative to the game
+ * About page opened by the info icon on the HUD (demo and pause only), relative to the game
  * page. tools/aboutPages.ts builds it from README.md / README.en.md.
  */
-const WEB_LINK_URL = LANG_JA ? 'ja/about/' : 'about/';
+const ABOUT_URL = LANG_JA ? 'ja/about/' : 'about/';
 
 /** Tooltips of the HUD controls (additions to the original), after the browser's language. */
 const HINTS = LANG_JA
@@ -55,7 +55,7 @@ const HINTS = LANG_JA
       // What a click does: turn hidden line removal off when it is on, and on when off.
       turnHiddenLinesOff: '陰線処理を OFF にする（すべての線を表示）',
       turnHiddenLinesOn: '陰線処理を ON にする（物体の陰になる線を消す）',
-      webLink: 'このゲームの説明を開く',
+      info: 'このゲームの紹介と遊び方を開く',
       enterFullscreen: '全画面にする',
       exitFullscreen: '全画面を終了（Esc キーでも終了）',
     }
@@ -70,7 +70,7 @@ const HINTS = LANG_JA
       blocked: 'Collision warning panel',
       turnHiddenLinesOff: 'Turn off hidden line removal (show all lines)',
       turnHiddenLinesOn: 'Turn on hidden line removal (hide lines behind objects)',
-      webLink: "Open this game's description",
+      info: 'About this game and how to play',
       enterFullscreen: 'Full screen',
       exitFullscreen: 'Exit full screen (Esc also works)',
     };
@@ -80,7 +80,7 @@ export class GameScene implements Scene {
   private g = new Game(this.beep);
   private paused = false;
   /** The WEB link was pressed; it opens on release (a press grants no user activation on touch). */
-  private webLinkPressed = false;
+  private infoPressed = false;
   private debug: boolean;
   /** Debug: input bits forced on every step (?hold=N). */
   private hold = 0;
@@ -193,7 +193,7 @@ export class GameScene implements Scene {
    */
   private get hud(): HudState {
     return {
-      webLink: this.g.demo || this.paused,
+      info: this.g.demo || this.paused,
       fullscreen: this.touch || !document.fullscreenEnabled ? null : document.fullscreenElement !== null,
     };
   }
@@ -206,8 +206,8 @@ export class GameScene implements Scene {
       localStorage.setItem(HIDDEN_LINES_KEY, on ? '1' : '0');
       return true;
     }
-    if (control === 'webLink') {
-      this.webLinkPressed = true;
+    if (control === 'info') {
+      this.infoPressed = true;
       return true;
     }
     if (control === 'fullscreen') {
@@ -220,10 +220,10 @@ export class GameScene implements Scene {
   }
 
   release(x: number, y: number): void {
-    if (!this.webLinkPressed) return;
-    this.webLinkPressed = false;
-    if (hudControlAt(x, y, this.hud) === 'webLink') {
-      window.open(WEB_LINK_URL, '_blank', 'noopener');
+    if (!this.infoPressed) return;
+    this.infoPressed = false;
+    if (hudControlAt(x, y, this.hud) === 'info') {
+      window.open(ABOUT_URL, '_blank', 'noopener');
     }
   }
 
@@ -246,8 +246,8 @@ export class GameScene implements Scene {
         return { hint: HINTS.blocked, clickable: false };
       case 'hiddenLines':
         return { hint: this.drawOpts.hiddenLines ? HINTS.turnHiddenLinesOff : HINTS.turnHiddenLinesOn, clickable: true };
-      case 'webLink':
-        return { hint: HINTS.webLink, clickable: true };
+      case 'info':
+        return { hint: HINTS.info, clickable: true };
       case 'fullscreen':
         return { hint: hud.fullscreen ? HINTS.exitFullscreen : HINTS.enterFullscreen, clickable: true };
       default:
