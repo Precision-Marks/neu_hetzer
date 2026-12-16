@@ -57,9 +57,10 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
 - The original ran at about 11.3 fps. NEU HETZER runs a fixed 60 Hz step, with every speed, timer and turn rate converted so the game plays at the original pace.
 - The original used lookup tables for angles and trigonometry. NEU HETZER computes them in floating point, but keeps the speed quantization that shapes the game's balance.
 - The original drew raster lines on the PC-9801. NEU HETZER draws vector-scan style graphics instead: green phosphor, glow, persistence and depth-based brightness, with a stroke font.
-- The SOLID checkbox under the spare tanks turns on hidden line removal, which the original did not have. It is on by default; clear it to see the original see-through wireframes. Your browser remembers the setting.
-- In the demo and while paused, a globe icon appears under SOLID. It opens the project's README on GitHub.
-- On a computer, the corner-brackets icon to its right switches to full screen and back. Leaving full screen pauses the game.
+- A row of icons sits under the spare tanks. Hover over one to see what it does.
+  - Cube: turns on hidden line removal, which the original did not have. It is on by default; turn it off to see the original see-through wireframes. The icon shows what a click does: a see-through cube while it is on, a solid cube while it is off. Your browser remembers the setting.
+  - Corner brackets (computers only): switches to full screen and back. Leaving full screen pauses the game.
+  - Globe (in the demo and while paused only): opens the project's README on GitHub.
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 

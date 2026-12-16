@@ -31,7 +31,7 @@ const PAUSE_ROW = 0x10;
  * After a game over the demo keeps the mission reached, as in the original.
  */
 const STARTUP_DEMO_MISSION = 6;
-/** localStorage key of the hidden line removal checkbox ('1' = on, '0' = off; default on). */
+/** localStorage key of the hidden line removal toggle ('1' = on, '0' = off; default on). */
 const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 /** Project README opened by the WEB link on the HUD (demo and pause only). */
 const WEB_LINK_URL = 'https://github.com/Precision-Marks/neu_hetzer/blob/main/README.md';
@@ -47,7 +47,9 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       hqDirection: '敵司令部への方向',
       damage: 'ダメージ警告パネル',
       blocked: '衝突警告パネル',
-      hiddenLines: '陰線処理: 物体の陰になる線を消す',
+      // What a click does: turn hidden line removal off when it is on, and on when off.
+      turnHiddenLinesOff: '陰線処理を OFF にする（すべての線を表示）',
+      turnHiddenLinesOn: '陰線処理を ON にする（物体の陰になる線を消す）',
       webLink: 'このゲームの説明を開く',
       enterFullscreen: '全画面にする',
       exitFullscreen: '全画面を終了（Esc キーでも終了）',
@@ -61,7 +63,8 @@ const HINTS = navigator.language.toLowerCase().startsWith('ja')
       hqDirection: 'Direction to the enemy HQ',
       damage: 'Damage warning panel',
       blocked: 'Collision warning panel',
-      hiddenLines: 'Hidden line removal: hide lines behind objects',
+      turnHiddenLinesOff: 'Turn off hidden line removal (show all lines)',
+      turnHiddenLinesOn: 'Turn on hidden line removal (hide lines behind objects)',
       webLink: "Open this game's description",
       enterFullscreen: 'Full screen',
       exitFullscreen: 'Exit full screen (Esc also works)',
@@ -237,7 +240,7 @@ export class GameScene implements Scene {
       case 'blocked':
         return { hint: HINTS.blocked, clickable: false };
       case 'hiddenLines':
-        return { hint: HINTS.hiddenLines, clickable: true };
+        return { hint: this.drawOpts.hiddenLines ? HINTS.turnHiddenLinesOff : HINTS.turnHiddenLinesOn, clickable: true };
       case 'webLink':
         return { hint: HINTS.webLink, clickable: true };
       case 'fullscreen':

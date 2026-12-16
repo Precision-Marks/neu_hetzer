@@ -43,7 +43,7 @@ src/render/view3d.ts     camera, projection, clipping, drawModel, view enlargeme
 src/render/gameRender.ts frame, mountains, objects, radar, sight, HUD
 src/render/font.ts       stroke font (4×6 grid glyphs)
 src/render/effectsRender.ts  draws the impact effects as 3D vector lines
-src/render/hiddenLine.ts     optional hidden line removal (SOLID checkbox); cuts edges by faces
+src/render/hiddenLine.ts     optional hidden line removal (cube icon on the HUD); cuts edges by faces
 src/render/modelFaces.ts     hand-written model faces for it (the original has edges only)
 src/audio/beep.ts        8253 beeper emulation (divisors, priorities, VSYNC ticks)
 src/data/                models and tables extracted from the executable (do not hand-edit)

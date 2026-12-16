@@ -10,7 +10,6 @@ import { heliHeight } from '../game/heli';
 import { FxPreset } from '../game/effects';
 import { drawEffects } from './effectsRender';
 import { HiddenLineRenderer } from './hiddenLine';
-import { drawTextAt } from './font';
 
 /** Display options chosen by the player (not part of the game state). */
 export interface DrawOptions {
@@ -70,9 +69,13 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: Hud
 
   drawRadar(r, g);
   drawLives(r, g);
-  drawCheckbox(r, CHECKBOX_COL, CHECKBOX_ROW, CHECKBOX_LABEL, opts.hiddenLines);
-  if (hud.webLink) drawWebLink(r, WEB_LINK_COL, WEB_LINK_ROW);
-  if (hud.fullscreen !== null) drawFullscreenToggle(r, FULLSCREEN_COL, FULLSCREEN_ROW, hud.fullscreen);
+  for (const { id, col } of hudIcons(hud)) {
+    // Like the full screen toggle, the cube shows what a click does: see-through while
+    // hidden line removal is on (click to turn it off), solid while it is off.
+    if (id === 'hiddenLines') drawCube(r, col, ICON_ROW, !opts.hiddenLines);
+    else if (id === 'fullscreen') drawFullscreenToggle(r, col, ICON_ROW, hud.fullscreen === true);
+    else drawWebLink(r, col, ICON_ROW);
+  }
 
   g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
   g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
@@ -110,19 +113,26 @@ function drawLives(r: VectorRenderer, g: Game): void {
   }
 }
 
-/** Hidden line removal checkbox, under the spare tanks (an addition to the HUD). */
-const CHECKBOX_COL = 0x47;
-const CHECKBOX_ROW = 5;
-const CHECKBOX_LABEL = 'SOLID';
-const CHECKBOX_BRIGHTNESS = 0.95;
+/**
+ * Icons added to the HUD, in a row under the spare tanks, three columns apart: hidden
+ * line removal (cube), full screen (desktops only) and the project page (globe, in the
+ * demo and while paused only). The globe comes last, so the others stay put when it
+ * comes and goes.
+ */
+const ICON_COL = 0x47;
+const ICON_ROW = 5;
+const ICON_STEP = 3;
+const ICON_BRIGHTNESS = 0.95;
 
-/** Link to the project page (globe icon), two rows under the checkbox (an addition to the HUD). */
-const WEB_LINK_COL = CHECKBOX_COL;
-const WEB_LINK_ROW = CHECKBOX_ROW + 2;
+type HudIcon = 'hiddenLines' | 'fullscreen' | 'webLink';
 
-/** Full screen toggle, right of the globe on the same row (an addition to the HUD). */
-const FULLSCREEN_COL = WEB_LINK_COL + 3;
-const FULLSCREEN_ROW = WEB_LINK_ROW;
+/** The icons shown now, left to right, with their text columns. */
+function hudIcons(hud: HudState): Array<{ id: HudIcon; col: number }> {
+  const ids: HudIcon[] = ['hiddenLines'];
+  if (hud.fullscreen !== null) ids.push('fullscreen');
+  if (hud.webLink) ids.push('webLink');
+  return ids.map((id, i) => ({ id, col: ICON_COL + i * ICON_STEP }));
+}
 
 /** Radar frame (original screen coordinates). */
 const RADAR_LEFT = 0x100;
@@ -131,9 +141,7 @@ const RADAR_BOTTOM = 0x7f;
 
 /** HUD items under the mouse: the controls, and the scores and radar (tooltips only). */
 export type HudControl =
-  | 'hiddenLines'
-  | 'webLink'
-  | 'fullscreen'
+  | HudIcon
   | 'score'
   | 'hiScore'
   | 'radar'
@@ -161,14 +169,7 @@ const HI_SCORE_AREA_LEFT = 72 * 8;
 const SCORE_AREA_BOTTOM = 20;
 
 /** HUD item under a logical screen point, for clicks, taps and tooltips. */
-export function hudControlAt(x: number, y: number, hud: HudState): HudControl | null {
-  // Generous areas (two rows high, from two columns left of the icon to the right edge)
-  // so that they are easy to hit on phones. They meet but do not overlap.
-  const hit = (col: number, row: number, endCol = Infinity): boolean => {
-    const top = (row - 1.5) * 16;
-    return x >= (col - 2) * 8 && x < (endCol - 2) * 8 && y >= top && y < top + 2 * 16;
-  };
-  if (y >= 0 && y < SCORE_AREA_BOTTOM) {
+export function hudControlAt(x: number, y: number, hud: HudState): HudControl | null {  if (y >= 0 && y < SCORE_AREA_BOTTOM) {
     if (x < SCORE_AREA_RIGHT) return 'score';
     if (x >= HI_SCORE_AREA_LEFT) return 'hiScore';
   }
@@ -180,27 +181,50 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
       return p.id;
     }
   }
-  if (hit(LIVES_COL, LIVES_ROW)) return 'lives';
-  if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
-  // The globe and the full screen toggle share a row; the toggle's area starts where
-  // the globe's ends.
-  const fullscreen = hud.fullscreen !== null;
-  if (hud.webLink && hit(WEB_LINK_COL, WEB_LINK_ROW, fullscreen ? FULLSCREEN_COL : Infinity)) return 'webLink';
-  if (fullscreen && hit(FULLSCREEN_COL, FULLSCREEN_ROW)) return 'fullscreen';
+  // Spare tanks and icons: generous areas, from two columns left of the first item to
+  // the right edge, so that the icons are easy to hit on phones. They meet but do not
+  // overlap: the spare tanks from 1.5 rows above theirs, the icons from half a row above
+  // theirs to the top of row 8, split halfway between neighboring icons.
+  const left = (ICON_COL - 2) * 8;
+  if (x < left) return null;
+  const iconsTop = (ICON_ROW - 1.5) * 16;
+  if (y >= (LIVES_ROW - 1.5) * 16 && y < iconsTop) return 'lives';
+  if (y < iconsTop || y >= iconsTop + 3 * 16) return null;
+  const icons = hudIcons(hud);
+  const center = (col: number): number => (col - 1) * 8 + 4;
+  for (let i = 0; i < icons.length; i++) {
+    const next = icons[i + 1];
+    if (!next || x < (center(icons[i].col) + center(next.col)) / 2) return icons[i].id;
+  }
   return null;
 }
 
-/** Square box in a text cell, with a check mark when on, and the label after a space. */
-function drawCheckbox(r: VectorRenderer, col: number, row: number, label: string, on: boolean): void {
+/**
+ * Hidden line removal icon: a cube in oblique view, the same size as the globe. Solid: the
+ * nine visible edges only. Otherwise all twelve, the three hidden ones too (see-through).
+ */
+function drawCube(r: VectorRenderer, col: number, row: number, solid: boolean): void {
   const cx = (col - 1) * 8 + 4;
   const cy = (row - 1) * 16 + 8;
-  const h = 4.5;
-  r.rect(cx - h, cy - h, cx + h, cy + h, CHECKBOX_BRIGHTNESS);
-  if (on) {
-    r.line(cx - 2.5, cy, cx - 0.5, cy + 2.5, 1, Color.White);
-    r.line(cx - 0.5, cy + 2.5, cx + 3, cy - 2.5, 1, Color.White);
+  const b = ICON_BRIGHTNESS;
+  const s = 8; // edge of the front face
+  const d = 4; // depth, drawn up and to the right
+  const fx = cx - 6; // front face, top-left corner
+  const fy = cy - 2;
+  const bx = fx + d; // back face, top-left corner
+  const by = fy - d;
+  r.rect(fx, fy, fx + s, fy + s, b); // front face
+  r.line(fx, fy, bx, by, b); // top face and right face
+  r.line(fx + s, fy, bx + s, by, b);
+  r.line(fx + s, fy + s, bx + s, by + s, b);
+  r.line(bx, by, bx + s, by, b);
+  r.line(bx + s, by, bx + s, by + s, b);
+  if (!solid) {
+    // The edges that meet at the hidden back corner.
+    r.line(bx, by + s, bx, by, b);
+    r.line(bx, by + s, bx + s, by + s, b);
+    r.line(bx, by + s, fx, fy + s, b);
   }
-  drawTextAt(r, col + 2, row, label, CHECKBOX_BRIGHTNESS);
 }
 
 /** Globe icon in a text cell (outline, meridian, equator and two parallels). */
@@ -208,7 +232,7 @@ function drawWebLink(r: VectorRenderer, col: number, row: number): void {
   const cx = (col - 1) * 8 + 4;
   const cy = (row - 1) * 16 + 8;
   const rad = 6;
-  const b = CHECKBOX_BRIGHTNESS;
+  const b = ICON_BRIGHTNESS;
   const ellipse = (rx: number): void => {
     const n = 16;
     for (let i = 0; i < n; i++) {
@@ -234,7 +258,7 @@ function drawWebLink(r: VectorRenderer, col: number, row: number): void {
 function drawFullscreenToggle(r: VectorRenderer, col: number, row: number, fullscreen: boolean): void {
   const cx = (col - 1) * 8 + 4;
   const cy = (row - 1) * 16 + 8;
-  const b = CHECKBOX_BRIGHTNESS;
+  const b = ICON_BRIGHTNESS;
   const corner = fullscreen ? 2.5 : 6; // distance of each bracket's corner from the center
   const arm = fullscreen ? 3.5 : -3.5; // arm end, relative to the corner (+ outward, - inward)
   for (const sx of [-1, 1]) {
