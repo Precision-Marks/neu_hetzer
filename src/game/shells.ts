@@ -83,7 +83,7 @@ function collide(g: Game, s: Shell): HitKind | null {
         else {
           e.status = 4;
           e.timer = 0;
-          g.addScore(1000);
+          g.addTankScore(1000);
           g.flash();
         }
         return 'armor';
@@ -97,7 +97,7 @@ function collide(g: Game, s: Shell): HitKind | null {
         else {
           e.status = 4;
           e.timer = 0;
-          g.addScore(1500);
+          g.addTankScore(1500);
           g.flash();
         }
         return 'armor';
