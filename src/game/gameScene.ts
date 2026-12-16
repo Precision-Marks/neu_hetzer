@@ -62,8 +62,8 @@ const HINTS = LANG_JA
   ? {
       score: 'スコア（1 万点で 1 機、以後 10 万点ごとに 1 機増える）',
       lastScore: '前回のゲームのスコア',
-      hiScore: 'ハイスコア（このブラウザに保存）',
-      showRanking: 'ハイスコア（このブラウザに保存）。クリックでランキングを表示',
+      hiScore: 'ハイスコア',
+      showRanking: 'ハイスコア。クリックでランキングを表示',
       radar: 'レーダー表示。扇状の部分が砲塔の向き（見ている向き）を表す',
       lives: 'HETZER の残り台数',
       hqDirection: '敵司令部への方向',
@@ -79,8 +79,8 @@ const HINTS = LANG_JA
   : {
       score: 'Score (extra tank at 10,000, then every 100,000)',
       lastScore: 'Score of the last game',
-      hiScore: 'High score (saved in this browser)',
-      showRanking: 'High score (saved in this browser). Click to show the rankings',
+      hiScore: 'High score',
+      showRanking: 'High score. Click to show the rankings',
       radar: 'Radar. The fan shows where the turret (your view) is facing.',
       lives: 'Spare HETZERs',
       hqDirection: 'Direction to the enemy HQ',
