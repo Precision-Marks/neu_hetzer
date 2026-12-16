@@ -7,6 +7,7 @@ import type { Scene } from './scene';
 import { ModelViewer } from './debug/modelViewer';
 import { GameScene } from './game/gameScene';
 import { TouchControls } from './ui/touchControls';
+import { Tooltip } from './ui/tooltip';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const renderer = new VectorRenderer(canvas);
@@ -65,9 +66,9 @@ window.addEventListener('touchend', (e) => {
   if (t) releaseScreen(t.clientX, t.clientY);
 });
 
-// Tooltips (the canvas title) and the hand cursor for the HUD items under the mouse.
-// Checked every frame, since the items change without the mouse moving (WEB link hidden
-// in play, full screen).
+// Tooltips and the hand cursor for the HUD items under the mouse. Checked every frame,
+// since the items change without the mouse moving (WEB link hidden in play, full screen).
+const tooltip = new Tooltip();
 let mouse: { x: number; y: number } | null = null;
 canvas.addEventListener('pointermove', (e) => {
   mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
@@ -80,7 +81,7 @@ function updateHover(): void {
     const p = renderer.toLogical(mouse.x, mouse.y);
     ({ hint, clickable } = scene.hover(p.x, p.y));
   }
-  if (canvas.title !== hint) canvas.title = hint;
+  tooltip.update(hint, mouse?.x ?? 0, mouse?.y ?? 0);
   const cursor = clickable ? 'pointer' : '';
   if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
 }
