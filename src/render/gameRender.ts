@@ -103,9 +103,9 @@ const LIFE_ICON: Array<[number, number, number, number]> = [
 /** Spare lives at the original's text position (row 3, the '*' cells at columns 0x47+2i). */
 function drawLives(r: VectorRenderer, g: Game): void {
   for (let i = 0; i < g.livesShown; i++) {
-    const cx = (0x47 - 1 + 2 * i) * 8 + 4; // center of the original '*' cell
+    const cx = (LIVES_COL - 1 + 2 * i) * 8 + 4; // center of the original '*' cell
     const x0 = cx - LIFE_W / 2;
-    const y0 = 2 * 16 + 8 + LIFE_SLOPE_H / 2; // base line (the uncut triangle centered in row 3)
+    const y0 = (LIVES_ROW - 1) * 16 + 8 + LIFE_SLOPE_H / 2; // base line (the uncut triangle centered in row 3)
     for (const [ax, ay, bx, by] of LIFE_ICON) r.line(x0 + ax, y0 - ay, x0 + bx, y0 - by, 0.95);
   }
 }
@@ -130,7 +130,11 @@ const RADAR_RIGHT = 0x17f;
 const RADAR_BOTTOM = 0x7f;
 
 /** HUD items under the mouse: the controls, and the scores and radar (tooltips only). */
-export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore' | 'radar';
+export type HudControl = 'hiddenLines' | 'webLink' | 'fullscreen' | 'score' | 'hiScore' | 'radar' | 'lives';
+
+/** Spare-tank icons: row 3 from column 0x47 (see drawLives). */
+const LIVES_COL = 0x47;
+const LIVES_ROW = 3;
 
 /** Score (columns 1-6) and high score (74-79) on row 1, with a little margin. */
 const SCORE_AREA_RIGHT = 7 * 8;
@@ -150,6 +154,7 @@ export function hudControlAt(x: number, y: number, hud: HudState): HudControl | 
     if (x >= HI_SCORE_AREA_LEFT) return 'hiScore';
   }
   if (x >= RADAR_LEFT && x <= RADAR_RIGHT && y >= 0 && y <= RADAR_BOTTOM) return 'radar';
+  if (hit(LIVES_COL, LIVES_ROW)) return 'lives';
   if (hit(CHECKBOX_COL, CHECKBOX_ROW)) return 'hiddenLines';
   // The globe and the full screen toggle share a row; the toggle's area starts where
   // the globe's ends.
