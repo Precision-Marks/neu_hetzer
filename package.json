@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://github.com/Precision-Marks/neu_hetzer.git"
   },
-  "homepage": "https://precision-marks.github.io/neu_hetzer/",
+  "homepage": "https://hetzer.precision-marks.com/",
   "type": "module",
   "scripts": {
     "dev": "vite",

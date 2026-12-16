@@ -6,7 +6,7 @@
 
 オリジナルの C のソースコードは、とうの昔に失われていました。そこで、残っていたHETZER.EXEからゲームを作り直しました。DOS の実行ファイルを展開し、逆アセンブル・逆コンパイルして、ゲームロジック・モデル・各種テーブルを TypeScript に移植しています。プレイフィールは原作を忠実に再現しています。
 
-### ▶ [ブラウザで遊ぶ](https://precision-marks.github.io/neu_hetzer/)
+### ▶ [ブラウザで遊ぶ](https://hetzer.precision-marks.com/)
 
 ゲームのページでは、訪問数を知るために Cloudflare Web Analytics を使っています。Cookie を使わない匿名のアクセス解析で、個人を特定する情報は集めません。
 
