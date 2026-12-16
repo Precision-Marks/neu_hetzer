@@ -44,7 +44,7 @@ export function rankFor(list: readonly ScoreEntry[], score: number): number | nu
 }
 
 /** Insert an entry; returns the new table and its rank (null: it did not make it). */
-export function insertEntry(list: readonly ScoreEntry[], entry: ScoreEntry): { list: ScoreEntry[]; rank: number | null } {
+export function insertEntry<T extends ScoreEntry>(list: readonly T[], entry: T): { list: T[]; rank: number | null } {
   const rank = rankFor(list, entry.s);
   if (rank === null) return { list: [...list], rank };
   const next = [...list.slice(0, rank), entry, ...list.slice(rank)].slice(0, TABLE_SIZE);

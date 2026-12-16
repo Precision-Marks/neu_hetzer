@@ -68,7 +68,7 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores` だけを受け持ち、それ以外のパスは静的アセットとして配信される（`wrangler.jsonc` の `assets.run_worker_first`）。処理の本体は [worker/scoresApi.ts](../worker/scoresApi.ts)、表の操作はゲームと共通の `src/game/hiscoreTable.ts`。データは Workers KV（バインディング `SCORES`）に、月ごとのキー `scores:YYYY-MM`（UTC）で置く。月が変わると新しいキーになるので、リセットの作業はいらない。
 
 - 最初の 1 回だけ、KV のネームスペース `HETZER_SCORES` を作り、表示された id を `wrangler.jsonc` の `kv_namespaces` に書く: `npx wrangler kv namespace create HETZER_SCORES`。ネームスペースの名前（ダッシュボードでの表示名）とバインディング名は別物で、コードからはバインディング名 `SCORES` で使う。wrangler が表示する設定例のバインディング名は `HETZER_SCORES` になっているが、書き写すのは id だけでよい
-- 開発サーバ（`npm run dev`）では、[tools/devScoresApi.ts](../tools/devScoresApi.ts) の Vite プラグインが同じ処理をメモリ上の KV で動かす。サーバを再起動すると消える。`curl -X POST --data '{"n":"ABC","s":1234}' localhost:5173/api/scores` で登録できる。
+- 開発サーバ（`npm run dev`）では、[tools/devScoresApi.ts](../tools/devScoresApi.ts) の Vite プラグインが同じ処理をメモリ上の KV で動かす。サーバを再起動すると消える。`curl -X POST -H 'content-type: application/json' --data '{"n":"ABC","s":1500}' localhost:5173/api/scores` で登録できる。
 - 本番のデータを見る / 消す: `npx wrangler kv key get --binding SCORES --remote scores:2026-12`、`npx wrangler kv key delete --binding SCORES --remote scores:2026-12`
 - Service Worker（`public/sw.js`）は `/api/` をキャッシュしない。
 
@@ -89,7 +89,7 @@ Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores
 | `?fx=orig` | 命中エフェクトを原作の白い点の表示に戻す（既定は跳弾の筋 + 破片）。デバッグモードでなくても使える |
 | `&fxtest=1` | 自車の正面 1200 の位置に、命中エフェクトを 48 ステップごとに発生させる（敵への命中と障害物への命中を交互に） |
 | `?hlr=1` / `?hlr=0` | 陰線処理を ON / OFF にする（そのページを開いている間だけ。立方体のアイコンで保存した設定は変えない）。デバッグモードでなくても使える |
-| `&entry=N` | スコア N でゲームオーバーになったものとして、イニシャル入力画面を出す（入賞しなければデモへ） |
+| `&entry=N` | スコア N でゲームオーバーになったものとして、イニシャル入力画面を出す（入賞しなければデモへ）。WORLD には開発サーバでだけ登録する |
 | `&ranking=1` | デモのランキング表示（YOUR → WORLD）をすぐに出す |
 | `?viewer` | モデルビューア（`&m=モデル番号&h=向き`。矢印キーでモデルと距離を切り替える。`&hlr=1` で陰線処理） |
 | `?touch=1` / `?touch=0` | タッチ用コントローラーを強制的に出す / 出さない（既定は `pointer: coarse` の端末だけに出す） |

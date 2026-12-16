@@ -400,7 +400,10 @@ export class GameScene implements Scene {
     // A fetch still running (it times out after 5 s, well within the game over) counts as failed.
     const board = this.gameOverBoard ?? null;
     const localRank = rankFor(this.localScores, score);
-    const worldRank = board ? rankFor(board.scores, score) : null;
+    // A debug session (?debug=1: invincibility, round skip, &entry=N) never makes the WORLD
+    // table, except on the dev server, whose API is an in-memory store.
+    const worldOk = board !== null && (!this.debug || import.meta.env.DEV);
+    const worldRank = worldOk ? rankFor(board.scores, score) : null;
     if (localRank === null && worldRank === null) {
       this.startDemo();
       return;
