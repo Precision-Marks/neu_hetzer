@@ -31,6 +31,11 @@ export interface HudState {
   info: boolean;
   /** Full screen toggle: null = hidden, otherwise whether the page is full screen now. */
   fullscreen: boolean | null;
+  /**
+   * Leave the 3D view empty (mountains, objects, sight): the high score screens use it
+   * for text (docs/hiscore.md). The frame, radar and HUD stay.
+   */
+  blankView?: boolean;
 }
 
 /** Draws the game screen with the HUD controls in `hud`. */
@@ -46,6 +51,29 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: Hud
   // of the beam would fall off the top of the screen.
   r.rect(RADAR_LEFT, 0.5, RADAR_RIGHT, RADAR_BOTTOM, 0.85);
 
+  if (!hud.blankView) drawView(r, g, opts);
+
+  drawRadar(r, g);
+  drawLives(r, g);
+  for (const { id, col } of hudIcons(hud)) {
+    // Like the full screen toggle, the cube shows what a click does: see-through while
+    // hidden line removal is on (click to turn it off), solid while it is off.
+    if (id === 'hiddenLines') drawCube(r, col, ICON_ROW, !opts.hiddenLines);
+    else if (id === 'fullscreen') drawFullscreenToggle(r, col, ICON_ROW, hud.fullscreen === true);
+    else drawInfo(r, col, ICON_ROW);
+  }
+
+  g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
+  g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
+  g.text.draw(r);
+  g.overlay.draw(r);
+  // Original flash_start/flash_step (18ef/18d2): the background palette is set to green
+  // 9/15 and lowered by 1/15 a frame. flashTimer starts at 10, one above the first level.
+  r.flashLevel = Math.max(0, g.flashTimer - 1) / 15;
+}
+
+/** Contents of the 3D view: mountains, objects, effects, sight. */
+function drawView(r: VectorRenderer, g: Game, opts: DrawOptions): void {
   // Everything on the 3D view is drawn in the original view coordinates.
   beginView(r);
   // With hidden line removal, the mountains and models are collected and drawn together;
@@ -66,23 +94,6 @@ export function drawGame(r: VectorRenderer, g: Game, opts: DrawOptions, hud: Hud
   drawSight(r, g);
   if (g.player.status === PL_DESTROYED) drawCracks(r, g);
   endView(r);
-
-  drawRadar(r, g);
-  drawLives(r, g);
-  for (const { id, col } of hudIcons(hud)) {
-    // Like the full screen toggle, the cube shows what a click does: see-through while
-    // hidden line removal is on (click to turn it off), solid while it is off.
-    if (id === 'hiddenLines') drawCube(r, col, ICON_ROW, !opts.hiddenLines);
-    else if (id === 'fullscreen') drawFullscreenToggle(r, col, ICON_ROW, hud.fullscreen === true);
-    else drawInfo(r, col, ICON_ROW);
-  }
-
-  g.text.put(1, 1, String(Math.min(999999, g.score)).padStart(6, '0'));
-  g.text.put(74, 1, String(Math.min(999999, g.hiScore)).padStart(6, '0'));
-  g.text.draw(r);
-  // Original flash_start/flash_step (18ef/18d2): the background palette is set to green
-  // 9/15 and lowered by 1/15 a frame. flashTimer starts at 10, one above the first level.
-  r.flashLevel = Math.max(0, g.flashTimer - 1) / 15;
 }
 
 /**

@@ -38,6 +38,10 @@ src/game/enemies.ts      LINX, BLITZ, PIKE, HQ
 src/game/shells.ts       shells, hit tests, explosions
 src/game/effects.ts      cosmetic impact effects (real time, Math.random; never touch game state)
 src/game/textScreen.ts   emulated PC-98 80×25 text VRAM (gotoxy / cprintf semantics)
+src/game/hiscoreTable.ts high score tables (shared with the Worker), see docs/hiscore.md
+src/game/hiscoreStore.ts YOUR HI-SCORE and last initials in localStorage
+src/game/hiscoreScreens.ts  initials entry and ranking screens (written on Game.overlay)
+src/net/worldScores.ts   client of the WORLD HI-SCORE API
 src/render/vector.ts     vector-scan renderer (beam, glow, persistence; Green / White)
 src/render/view3d.ts     camera, projection, clipping, drawModel, view enlargement
 src/render/gameRender.ts frame, mountains, objects, radar, sight, HUD
@@ -51,6 +55,8 @@ src/ui/touchControls.ts  on-screen stick and buttons for touch screens (sets key
 src/debug/modelViewer.ts ?viewer
 public/                  PWA manifest, service worker (sw.js), icons (tools/make_icons.py)
 tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the READMEs, sitemap.xml, robots.txt
+worker/                  Cloudflare Worker: /api/scores on Workers KV (one key per UTC month)
+tools/devScoresApi.ts    Vite plugin: the same API in memory for `npm run dev`
 ```
 
 ## Concepts you must know
@@ -59,7 +65,7 @@ tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the R
 - **Angles have 256 steps per circle.** 0 = +X, 64 = +Y, counter-clockwise. Use `wrap256` and `diff256`, not radians.
 - **Speeds are quantized.** The original computed movement as `((v >> 6) * sin) >> 2`, so speeds snap to multiples of 64. `mulBig` / `moveBig` reproduce this, and it sets the real enemy speeds. Keep it.
 - **Coordinates are absolute, and relative positions wrap.** The original stored int16 coordinates relative to the player. The port stores absolute positions and rebuilds relative ones with `g.relX` / `g.relY`, which wrap with `wrap16` (±0x8000). Obstacles wrap with a 0x3fff period (`obstacleRel`). Any difference between two positions must go through one of these. The helicopter is the exception: its coordinates are already player-relative, because the original never subtracted the player's motion from them.
-- **The text HUD is a character grid.** Write with `g.text.put(col, row, text, color)` (1-based, like `gotoxy`) or `g.text.putCentered`. Text persists until overwritten or until `initRound` clears the screen, just like text VRAM. Keep text on the grid; don't add pixel offsets. Use the original row numbers: rows 9 and below lie on the 3D view and are drawn lower down to follow its enlargement (`textDisplayRow`).
+- **The text HUD is a character grid.** Write with `g.text.put(col, row, text, color)` (1-based, like `gotoxy`) or `g.text.putCentered`. Text persists until overwritten or until `initRound` clears the screen, just like text VRAM. Keep text on the grid; don't add pixel offsets. Use the original row numbers: rows 9 and below lie on the 3D view and are drawn lower down to follow its enlargement (`textDisplayRow`). The high score screens are the exception: they write on `g.overlay`, whose rows are the display's own 16 px rows, so that table rows are evenly spaced.
 - **The 3D view is enlarged.** The logical screen is 640×464. The original 512×256 view is scaled 1.25× to the full width. Draw on the view in the original coordinates (`VIEW`) between `beginView(r)` and `endView(r)`; draw the radar and HUD outside them.
 - **Touch screens get on-screen controls; desktops must not change.** `src/ui/touchControls.ts` turns fingers into virtual keys on `Input` (`setVirtual`, `tap`), so the game reads them like keyboard keys. It only runs on `pointer: coarse` devices (or `?touch=1`). Keep desktop behavior unchanged when you touch this code.
 - **Colors.** Green is the default. White is for shells, the centered player-facing messages and the demo prompts. Brightness falls with depth (`depthBrightness`). The renderer quantizes brightness to 16 levels.
@@ -98,4 +104,4 @@ tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the R
 ## Git and deployment
 
 - Commit messages: an imperative summary line, then a short bullet list of what changed.
-- The repository lives at https://github.com/Precision-Marks/neu_hetzer. The site is https://hetzer.precision-marks.com/, a Cloudflare Worker serving static assets: on every push to `main`, Workers Builds runs `npm run build` and `npx wrangler deploy` with `wrangler.jsonc`. Cloudflare does not inject the Web Analytics beacon there, so `vite.config.ts` adds it to production builds only (`CF_BEACON_TOKEN`). The old GitHub Pages workflow (`.github/workflows/deploy.yml`, https://precision-marks.github.io/neu_hetzer/) now runs only by hand (`workflow_dispatch`). `vite.config.ts` uses `base: './'`; keep it so that the build works under the repository subpath.
+- The repository lives at https://github.com/Precision-Marks/neu_hetzer. The site is https://hetzer.precision-marks.com/, a Cloudflare Worker serving static assets plus `/api/scores` (`worker/`, Workers KV binding `SCORES`): on every push to `main`, Workers Builds runs `npm run build` and `npx wrangler deploy` with `wrangler.jsonc`. Cloudflare does not inject the Web Analytics beacon there, so `vite.config.ts` adds it to production builds only (`CF_BEACON_TOKEN`). The old GitHub Pages workflow (`.github/workflows/deploy.yml`, https://precision-marks.github.io/neu_hetzer/) now runs only by hand (`workflow_dispatch`). `vite.config.ts` uses `base: './'`; keep it so that the build works under the repository subpath.

@@ -34,12 +34,16 @@ export class Input {
   /** Keys held on gamepads (pollGamepads). */
   private padDown = new Set<string>();
   private pressedQueue: string[] = [];
+  /** Characters typed on a physical keyboard (event.key), plus Backspace and Enter. */
+  private typedQueue: string[] = [];
   private listeners: Array<() => void> = [];
 
   constructor(target: Window) {
     target.addEventListener('keydown', (e) => {
       if (GAME_KEYS.has(e.code)) e.preventDefault();
       if (!e.repeat) this.pressedQueue.push(e.code);
+      const typed = e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter';
+      if (!e.repeat && typed && !e.ctrlKey && !e.metaKey && !e.altKey) this.typedQueue.push(e.key);
       this.down.add(e.code);
       for (const l of this.listeners) l();
     });
@@ -104,6 +108,17 @@ export class Input {
   takePressed(): string[] {
     const q = this.pressedQueue;
     this.pressedQueue = [];
+    return q;
+  }
+
+  /**
+   * Keys typed since the last call (event.key: characters, 'Backspace', 'Enter'). Only a
+   * physical keyboard types: the touch controls and gamepads never send keydown events,
+   * so a gamepad's LB (held as 'KeyZ') does not type a Z.
+   */
+  takeTyped(): string[] {
+    const q = this.typedQueue;
+    this.typedQueue = [];
     return q;
   }
 

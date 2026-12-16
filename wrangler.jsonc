@@ -1,10 +1,19 @@
-// Cloudflare Workers deployment: serves the Vite build in dist/ as static assets.
+// Cloudflare Workers deployment: serves the Vite build in dist/ as static assets, and
+// /api/* (the WORLD HI-SCORE, docs/hiscore.md) from worker/index.ts.
 // Workers Builds runs `npm run build`, then `npx wrangler deploy`.
 {
   // Must match the Worker name in the Cloudflare dashboard.
   "name": "neu-hetzer",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.ts",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    // Only the API runs the script; every other path is a static asset.
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    // Namespace HETZER_SCORES, created with `npx wrangler kv namespace create HETZER_SCORES`.
+    // The code reads it through the binding name SCORES (worker/index.ts).
+    { "binding": "SCORES", "id": "703a5ac163274953a6aef6c2f4640772" }
+  ]
 }

@@ -16,7 +16,10 @@ async function store(req, res) {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The WORLD HI-SCORE API (/api/scores) always goes to the network.
+  if (url.pathname.includes('/api/')) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(

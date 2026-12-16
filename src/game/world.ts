@@ -7,7 +7,7 @@
 
 import { Rng } from '../core/rng';
 import { sin256, cos256 } from '../core/angle';
-import { Camera } from '../render/view3d';
+import { Camera, DISPLAY_ROWS } from '../render/view3d';
 import { TextScreen } from './textScreen';
 import { TABLES } from '../data/data';
 import { FxPreset, type Effect } from './effects';
@@ -133,12 +133,18 @@ export interface Heli {
 export class Game {
   readonly rng = new Rng();
   readonly text = new TextScreen();
+  /**
+   * Text on the display's own row grid, over the 3D view: the high score screens (an
+   * addition, docs/hiscore.md). Only the scene writes it.
+   */
+  readonly overlay = new TextScreen(DISPLAY_ROWS, (row) => row);
   readonly cam = new Camera();
 
   demo = true;
   firstInit = true;
   lives = 3;
   score = 0;
+  /** HUD high score: the best of the YOUR HI-SCORE table (the scene sets it). */
   hiScore = 0;
   nextExtra = 10000;
   level = 0;
@@ -179,10 +185,7 @@ export class Game {
   /** Dots for the radar this frame, as player-relative positions. */
   radar: Array<{ x: number; y: number }> = [];
 
-  constructor(public sound: SoundSink) {
-    const hs = Number(localStorage.getItem('neu_hetzer_hiscore') ?? 0);
-    this.hiScore = Number.isFinite(hs) ? hs : 0;
-  }
+  constructor(public sound: SoundSink) {}
 
   get frame(): number {
     return Math.floor(this.frames);
@@ -263,10 +266,9 @@ export class Game {
       // the mission bonus showed up only in the next round.
       this.livesShown = Math.min(3, Math.max(0, this.lives - 1));
     }
-    if (this.score > this.hiScore) {
-      this.hiScore = this.score;
-      localStorage.setItem('neu_hetzer_hiscore', String(this.hiScore));
-    }
+    // The HUD high score follows the score at once; it is saved with the initials at the
+    // game over (YOUR HI-SCORE table, docs/hiscore.md).
+    if (this.score > this.hiScore) this.hiScore = this.score;
     const th = TABLES.level_score;
     if (this.level < th.length && this.score >= th[this.level]) this.level++;
     void prevLevel;

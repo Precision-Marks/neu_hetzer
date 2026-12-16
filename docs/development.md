@@ -43,7 +43,7 @@ npm run dev
 
 ホバータンク「ヘッツアー」で敵の防衛部隊（LINX / BLITZ / PIKE）を排除し、すべての敵司令部（HQ）を破壊する。そのあと味方のジェットヘリとドッキングして戦域を離脱する。詳細は元のマニュアル `org/HETZER.TXT`（Shift_JIS）を参照。
 
-ハイスコアは localStorage（キー `neu_hetzer_hiscore`）に保存される。
+ハイスコアは 2 種類ある。YOUR HI-SCORE は localStorage（キー `neu_hetzer_scores`、前回のイニシャルは `neu_hetzer_initials`）、WORLD HI-SCORE はサーバー（下の「ハイスコア API」）に保存される。仕様は [hiscore.md](hiscore.md)。
 
 ## 開発
 
@@ -63,6 +63,15 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。Workers の独自ドメインでは Cloudflare がビーコンを自動で埋め込まないので、[vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込む。そのため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある（hetzer.precision-marks.com 用）。空にすると埋め込まれない。
 
+### ハイスコア API（WORLD HI-SCORE）
+
+Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores` だけを受け持ち、それ以外のパスは静的アセットとして配信される（`wrangler.jsonc` の `assets.run_worker_first`）。処理の本体は [worker/scoresApi.ts](../worker/scoresApi.ts)、表の操作はゲームと共通の `src/game/hiscoreTable.ts`。データは Workers KV（バインディング `SCORES`）に、月ごとのキー `scores:YYYY-MM`（UTC）で置く。月が変わると新しいキーになるので、リセットの作業はいらない。
+
+- 最初の 1 回だけ、KV のネームスペース `HETZER_SCORES` を作り、表示された id を `wrangler.jsonc` の `kv_namespaces` に書く: `npx wrangler kv namespace create HETZER_SCORES`。ネームスペースの名前（ダッシュボードでの表示名）とバインディング名は別物で、コードからはバインディング名 `SCORES` で使う。wrangler が表示する設定例のバインディング名は `HETZER_SCORES` になっているが、書き写すのは id だけでよい
+- 開発サーバ（`npm run dev`）では、[tools/devScoresApi.ts](../tools/devScoresApi.ts) の Vite プラグインが同じ処理をメモリ上の KV で動かす。サーバを再起動すると消える。`curl -X POST --data '{"n":"ABC","s":1234}' localhost:5173/api/scores` で登録できる。
+- 本番のデータを見る / 消す: `npx wrangler kv key get --binding SCORES --remote scores:2026-12`、`npx wrangler kv key delete --binding SCORES --remote scores:2026-12`
+- Service Worker（`public/sw.js`）は `/api/` をキャッシュしない。
+
 ### 紹介ページ・サイトマップ
 
 ゲームの紹介ページは、[tools/aboutPages.ts](../tools/aboutPages.ts) の Vite プラグインがビルド時に README から生成する。英語版 `about/` は README.en.md から、日本語版 `ja/about/` は README.md から作る。内容を直すときは README を直せばよい（2 つの README を揃える運用はそのまま）。黒地に緑の文字のスタイルも同じファイルにある。README 内のリンクは生成時に書き換える。もう一方の README は対応する紹介ページへ、`docs/images/` の画像はサイトの `images/` へ、それ以外の相対リンク（`docs/*.md`、`LICENSE` など）は GitHub 上のファイルへ向ける。ゲームの URL（https://hetzer.precision-marks.com/）へのリンクは相対リンクにする。ページの末尾には、親サイトのプライバシーポリシー、GitHub、Precision Marks へのリンクを置く。
@@ -80,6 +89,8 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 | `?fx=orig` | 命中エフェクトを原作の白い点の表示に戻す（既定は跳弾の筋 + 破片）。デバッグモードでなくても使える |
 | `&fxtest=1` | 自車の正面 1200 の位置に、命中エフェクトを 48 ステップごとに発生させる（敵への命中と障害物への命中を交互に） |
 | `?hlr=1` / `?hlr=0` | 陰線処理を ON / OFF にする（そのページを開いている間だけ。立方体のアイコンで保存した設定は変えない）。デバッグモードでなくても使える |
+| `&entry=N` | スコア N でゲームオーバーになったものとして、イニシャル入力画面を出す（入賞しなければデモへ） |
+| `&ranking=1` | デモのランキング表示（YOUR → WORLD）をすぐに出す |
 | `?viewer` | モデルビューア（`&m=モデル番号&h=向き`。矢印キーでモデルと距離を切り替える。`&hlr=1` で陰線処理） |
 | `?touch=1` / `?touch=0` | タッチ用コントローラーを強制的に出す / 出さない（既定は `pointer: coarse` の端末だけに出す） |
 
@@ -100,6 +111,7 @@ docs/
   analysis.md        EXE 解析結果の仕様書（座標系、敵 AI、テーブル類など）
   implementation.md  Step 1 の実装方針と作業計画
   changes.md         オリジナルからの変更点
+  hiscore.md         ハイスコア・ランキングの仕様
 org/                 オリジナルの HETZER.EXE とマニュアル HETZER.TXT（Git 管理外）
 src/
   main.ts            60Hz 固定ステップのメインループ
@@ -108,10 +120,13 @@ src/
   game/              ゲームロジック（自車、ヘリ、敵、砲弾、ラウンド進行、テキスト画面）
   audio/             ビープ音（8253 タイマーの分周値を再現）
   data/              EXE から抽出したモデルとテーブル
+  net/               WORLD HI-SCORE の API クライアント
   ui/                タッチ画面用のコントローラー
   debug/             モデルビューア
 public/              PWA のマニフェスト、Service Worker（sw.js）、アイコン
+worker/              Cloudflare Worker（/api/scores）
 tools/simulate.ts    ヘッドレスシミュレータ
+tools/devScoresApi.ts  開発サーバで /api/scores に答える Vite プラグイン
 tools/aboutPages.ts  README から紹介ページ・サイトマップを生成する Vite プラグイン
 tools/make_icons.py  アプリアイコンの生成
 analysis/            EXE 解析用のツールと中間生成物

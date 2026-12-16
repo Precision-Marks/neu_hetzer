@@ -53,7 +53,8 @@ export function drawViewFrame(r: VectorRenderer, brightness = 0.85): void {
 
 /** First text row that lies on the 3D view (y >= 128). */
 const VIEW_FIRST_ROW = VIEW.top / CELL_H + 1;
-const DISPLAY_ROWS = SCREEN_H / CELL_H;
+/** Text rows on the whole display (16 px cells, without the view's enlargement). */
+export const DISPLAY_ROWS = SCREEN_H / CELL_H;
 
 /**
  * Screen row for an original text row. Rows on the 3D view move down with the enlarged

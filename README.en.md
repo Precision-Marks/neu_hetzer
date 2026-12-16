@@ -48,7 +48,7 @@ A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for
 
 On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right. A finger can slide without lifting, from forward to reverse on the stick or from one button to another. Hold the phone upright (game on top, controls below) or sideways. The game goes full screen at your first touch where the browser allows it (Android). Add the page to your home screen to play it full screen, offline too.
 
-Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then; gamepad buttons alone do not count. On an iPhone in silent mode there is no sound. The high score is kept in your browser's local storage.
+Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then; gamepad buttons alone do not count. On an iPhone in silent mode there is no sound.
 
 ## Faithful, with a few changes
 
@@ -61,6 +61,7 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
   - Cube: turns on hidden line removal, which the original did not have. It is on by default; turn it off to see the original see-through wireframes. The icon shows what a click does: a see-through cube while it is on, a solid cube while it is off. Your browser remembers the setting.
   - Corner brackets (computers only): switches to full screen and back. Leaving full screen pauses the game.
   - Circled i (in the demo and while paused only): opens the game's About page, the web version of this README.
+- High score tables were added: your own top 30, kept in your browser (YOUR HI-SCORE), and this month's top 30 online (WORLD HI-SCORE, reset on the 1st of every month). Make either one and you enter three initials after the game over: pick each letter with ← → and FIRE, or type it on the keyboard. Your last initials are filled in, so if they stay the same, just press FIRE three times. The tables show between demo rounds, and your own scores stand out in the WORLD table.
 
 Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 
@@ -70,6 +71,7 @@ Some controls, messages and timings were changed on purpose. [docs/changes.md](d
 - [docs/analysis.md](docs/analysis.md): specification of the original, recovered from the executable
 - [docs/implementation.md](docs/implementation.md): design of the port
 - [docs/changes.md](docs/changes.md): every intentional change from the original
+- [docs/hiscore.md](docs/hiscore.md): specification of the high score tables
 
 If you work on the code with a coding agent, [AGENTS.md](AGENTS.md) explains the project's rules and commands in English.
 
