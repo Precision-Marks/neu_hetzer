@@ -100,6 +100,8 @@ export class GameScene implements Scene {
   /** The WEB link was pressed; it opens on release (a press grants no user activation on touch). */
   private infoPressed = false;
   private debug: boolean;
+  /** ?noworld=1: scores never enter the WORLD HI-SCORE (the author's own play). */
+  private noWorld: boolean;
   /** Debug: input bits forced on every step (?hold=N). */
   private hold = 0;
   /** Debug: spawn impact effects ahead of the player every FX_TEST_PERIOD steps (?fxtest=1). */
@@ -132,6 +134,7 @@ export class GameScene implements Scene {
     this.touch = opts.touch ?? false;
     const q = new URLSearchParams(location.search);
     this.debug = q.get('debug') === '1';
+    this.noWorld = q.get('noworld') === '1';
     this.g.fxPreset = parseFxPreset(q.get('fx'));
     // ?hlr=1 / ?hlr=0 sets hidden line removal for this visit, without saving it.
     const hlr = q.get('hlr');
@@ -406,8 +409,8 @@ export class GameScene implements Scene {
     const board = this.gameOverBoard ?? null;
     const localRank = rankFor(this.localScores, score);
     // A debug session (?debug=1: invincibility, round skip, &entry=N) never makes the WORLD
-    // table, except on the dev server, whose API is an in-memory store.
-    const worldOk = board !== null && (!this.debug || import.meta.env.DEV);
+    // table, except on the dev server, whose API is an in-memory store; ?noworld=1 never does.
+    const worldOk = board !== null && !this.noWorld && (!this.debug || import.meta.env.DEV);
     const worldRank = worldOk ? rankFor(board.scores, score) : null;
     if (localRank === null && worldRank === null) {
       this.startDemo();
