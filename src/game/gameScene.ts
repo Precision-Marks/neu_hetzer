@@ -2,7 +2,7 @@
 
 import type { Scene } from '../scene';
 import { Color, type VectorRenderer } from '../render/vector';
-import { Input, IN_FIRE } from '../core/input';
+import { Input, IN_FIRE, PAUSE_KEYS } from '../core/input';
 import { K, STEP_SEC } from '../core/timing';
 import { Game } from './world';
 import { TextScreen } from './textScreen';
@@ -236,7 +236,7 @@ export class GameScene implements Scene {
         this.startGame();
         return;
       }
-    } else if (pressed.includes('Escape')) {
+    } else if (pressed.some((k) => PAUSE_KEYS.includes(k))) {
       this.pause();
       return;
     }
@@ -260,7 +260,7 @@ export class GameScene implements Scene {
     if (this.fxTest) this.spawnTestImpact();
   }
 
-  /** Pause the game (Esc, or the page going to the background on touch screens). */
+  /** Pause the game (P / Pause, or the page going to the background or leaving full screen). */
   pause(): void {
     if (this.g.demo || this.paused || this.mode !== 'game') return;
     this.paused = true;

@@ -42,7 +42,7 @@ You get an extra tank at 10,000 points and then every 100,000 points.
 | ← / → | Turn the hull |
 | Z / X | Turn the turret |
 | Space | Fire (and start the game) |
-| Esc | Pause; press any key to resume |
+| P / Pause | Pause; press any key to resume |
 
 A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for the turret, A or RT to fire, START to pause.
 

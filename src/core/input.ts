@@ -18,14 +18,20 @@ const PAD_BUTTONS: Array<[number, string]> = [
   [12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], // D-pad
   [4, 'KeyZ'], [5, 'KeyX'], // LB / RB: turret
   [0, 'Space'], [7, 'Space'], // A / RT: fire
-  [9, 'Escape'], // START: pause
+  [9, 'KeyP'], // START: pause
   [1, 'Pad'], [2, 'Pad'], [3, 'Pad'], [6, 'Pad'], [8, 'Pad'], // others: no key (resume from pause)
 ];
 
 const GAME_KEYS = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyX',
-  'Space', 'Escape',
+  'Space', 'KeyP', 'Pause',
 ]);
+
+/**
+ * Keys that pause the game. The original used ESC, but in full screen the browser takes
+ * Esc to leave full screen and the page never sees it (docs/changes.md).
+ */
+export const PAUSE_KEYS: readonly string[] = ['KeyP', 'Pause'];
 
 export class Input {
   private down = new Set<string>();

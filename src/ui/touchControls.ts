@@ -188,7 +188,7 @@ export class TouchControls {
     } else if (Math.hypot(x - L.stick.x, y - L.stick.y) <= L.stick.r * STICK_GRAB) {
       f = { kind: 'stick', x, y };
     } else if (Math.hypot(x - L.pause.x, y - L.pause.y) <= L.pause.r * 1.6) {
-      this.input.tap('Escape');
+      this.input.tap('KeyP');
       f = { kind: 'other' };
     } else if (this.buttonAt(x, y)) {
       f = { kind: 'button', x, y, on: null };
