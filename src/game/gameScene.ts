@@ -52,8 +52,8 @@ const HIDDEN_LINES_KEY = 'neu_hetzer_hidden_lines';
 /** The browser's language is Japanese: picks the language of the hints and the About page. */
 const LANG_JA = navigator.language.toLowerCase().startsWith('ja');
 /**
- * About page opened by the info icon on the HUD (demo and pause only), relative to the game
- * page. tools/aboutPages.ts builds it from README.md / README.en.md.
+ * About page opened by the info icon on the HUD, relative to the game page.
+ * tools/aboutPages.ts builds it from README.md / README.en.md.
  */
 const ABOUT_URL = LANG_JA ? 'ja/about/' : 'about/';
 
@@ -268,13 +268,11 @@ export class GameScene implements Scene {
   }
 
   /**
-   * HUD controls shown now. The WEB link is shown in the demo and while paused, not during
-   * play (no stray taps). The full screen toggle is for desktops only: touch screens go
+   * HUD controls shown now. The full screen toggle is for desktops only: touch screens go
    * full screen by themselves (see main.ts), and iPhone Safari has no Fullscreen API.
    */
   private get hud(): HudState {
     return {
-      info: this.g.demo || this.paused || this.mode !== 'game',
       blankView: this.mode !== 'game',
       fullscreen: this.touch || !document.fullscreenEnabled ? null : document.fullscreenElement !== null,
     };

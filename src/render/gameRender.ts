@@ -27,8 +27,6 @@ const MOUNTAIN_Y = (() => {
 
 /** Which HUD controls the scene shows (additions to the original HUD). */
 export interface HudState {
-  /** Link to the About page (the scene shows it in the demo and while paused only). */
-  info: boolean;
   /** Full screen toggle: null = hidden, otherwise whether the page is full screen now. */
   fullscreen: boolean | null;
   /**
@@ -126,9 +124,7 @@ function drawLives(r: VectorRenderer, g: Game): void {
 
 /**
  * Icons added to the HUD, in a row under the spare tanks, three columns apart: hidden
- * line removal (cube), full screen (desktops only) and the About page (circled i, in the
- * demo and while paused only). The circled i comes last, so the others stay put when it
- * comes and goes.
+ * line removal (cube), full screen (desktops only) and the About page (circled i).
  */
 const ICON_COL = 0x47;
 const ICON_ROW = 5;
@@ -141,7 +137,7 @@ type HudIcon = 'hiddenLines' | 'fullscreen' | 'info';
 function hudIcons(hud: HudState): Array<{ id: HudIcon; col: number }> {
   const ids: HudIcon[] = ['hiddenLines'];
   if (hud.fullscreen !== null) ids.push('fullscreen');
-  if (hud.info) ids.push('info');
+  ids.push('info');
   return ids.map((id, i) => ({ id, col: ICON_COL + i * ICON_STEP }));
 }
 
