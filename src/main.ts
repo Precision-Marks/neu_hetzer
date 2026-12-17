@@ -8,6 +8,7 @@ import { ModelViewer } from './debug/modelViewer';
 import { GameScene } from './game/gameScene';
 import { TouchControls } from './ui/touchControls';
 import { Tooltip } from './ui/tooltip';
+import { SideAds } from './ui/sideAds';
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const renderer = new VectorRenderer(canvas);
@@ -36,7 +37,21 @@ if (touch) {
   });
   enterFullscreenOnTouch();
 } else {
-  // Desktops: Esc in full screen only leaves full screen (the browser keeps the key from
+  // Desktops: banner ads beside the game screen. The built site loads real ads; the dev
+  // server has none, or empty frames in their place with ?ads=1.
+  const ads =
+    params.has('viewer') || (!import.meta.env.PROD && params.get('ads') !== '1')
+      ? null
+      : SideAds.create(!import.meta.env.PROD);
+  if (ads) {
+    renderer.fitArea = () => ads.screenArea();
+    ads.onResize = () => renderer.resize();
+    ads.onAdFocus = () => {
+      if (scene instanceof GameScene) scene.pause();
+    };
+    renderer.resize();
+  }
+  // Esc in full screen only leaves full screen (the browser keeps the key from
   // the page), so pause the game whenever full screen ends.
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && scene instanceof GameScene) scene.pause();

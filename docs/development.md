@@ -63,6 +63,20 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。Workers の独自ドメインでは Cloudflare がビーコンを自動で埋め込まないので、[vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込む。そのため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある（hetzer.precision-marks.com 用）。空にすると埋め込まれない。
 
+### 広告（忍者AdMax）
+
+デスクトップでは、ゲームのページと紹介ページに、忍者AdMax のバナー（160×600）を出す。ゲームのページは [src/ui/sideAds.ts](../src/ui/sideAds.ts)、紹介ページは [tools/aboutPages.ts](../tools/aboutPages.ts) の `adsHtml` が担当する。
+
+- 広告枠の ID は [src/ui/adConfig.ts](../src/ui/adConfig.ts) の `ADMAX_ID_RIGHT` / `ADMAX_ID_LEFT` に書く（AdMax の管理画面で PC 用 160×600 の広告枠を作り、非同期タグの `data-admax-id` の値を写す）。RIGHT が空なら広告は出さず、広告に関わる処理も何もしない。LEFT は空でもよい（右だけになる）。2 つのページで同じ枠を使う
+- ゲームのページの配置: 右の広告は常に出す（全画面表示中も）。余白が足りなければゲーム画面を縮めて場所を空け、ゲーム画面を左に寄せて、端・画面・広告・端の間隔を揃える。ゲーム画面を縮めずに 2 つ入るなら、左にも出す（ゲーム画面は中央）。広告との間は最低 16px 空ける。高さが 600px に満たないウィンドウでは、広告を縮小して収める
+- 紹介ページの配置: 幅が 1160px 以上なら本文の左右に、それより狭ければ右にだけ出す（本文をその分左に寄せる）。どちらも画面に固定し、スクロールしても動かない
+- 広告枠は読み込み時に作る。AdMax の SDK（`https://adm.shinobi.jp/st/t.js`）は読み込まれたときに一度だけ枠を探すため、あとから枠を足せない。そのため左の広告は、読み込み時に 2 つ入る幅があるときだけ作る。そのあとウィンドウが狭くなったときは左の広告を隠す
+- 広告をクリックしてキーボードのフォーカスが広告に移ったら、ゲームを一時停止する
+- タッチ画面（`pointer: coarse`）と `?viewer` では出さない
+- 本物の広告は `npm run build` したページでだけ読み込む。開発サーバでは出さない。`?ads=1` を付けると、広告の位置に点線の枠を描く（ゲームのページ、紹介ページとも）
+- ヘッドレス Chrome は、起動直後のウィンドウの高さが `--window-size` より 87px ほど小さい。広告の配置を撮るときは、その分を足す（例: 高さ 650 のつもりなら `--window-size=1280,737`）
+- ads.txt を置くときは、AdMax の管理画面（広告枠設定 → ads.txt を取得）の内容を `public/ads.txt` に保存する（ビルドでサイトの直下に出る）
+
 ### ハイスコア API（WORLD HI-SCORE）
 
 Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores` だけを受け持ち、それ以外のパスは静的アセットとして配信される（`wrangler.jsonc` の `assets.run_worker_first`）。処理の本体は [worker/scoresApi.ts](../worker/scoresApi.ts)、表の操作はゲームと共通の `src/game/hiscoreTable.ts`。データは Workers KV（バインディング `SCORES`）に、月ごとのキー `scores:YYYY-MM` で置く（月はプレイヤーの現地時刻で決める。[hiscore.md](hiscore.md) の 7 節）。月が変わると新しいキーになるので、リセットの作業はいらない。
@@ -93,6 +107,7 @@ Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores
 | `&ranking=1` | デモのランキング表示（YOUR → WORLD）をすぐに出す |
 | `?viewer` | モデルビューア（`&m=モデル番号&h=向き`。矢印キーでモデルと距離を切り替える。`&hlr=1` で陰線処理） |
 | `?touch=1` / `?touch=0` | タッチ用コントローラーを強制的に出す / 出さない（既定は `pointer: coarse` の端末だけに出す） |
+| `?ads=1` | 開発サーバで、広告の位置に点線の枠を描く（「広告（忍者AdMax）」を参照） |
 
 例: `http://localhost:5173/?debug=1&start=1&hold=17&pre=900`
 
@@ -122,7 +137,7 @@ src/
   audio/             ビープ音（8253 タイマーの分周値を再現）
   data/              EXE から抽出したモデルとテーブル
   net/               WORLD HI-SCORE の API クライアント
-  ui/                タッチ画面用のコントローラー
+  ui/                タッチ画面用のコントローラー、ツールチップ、デスクトップの広告
   debug/             モデルビューア
 public/              PWA のマニフェスト、Service Worker（sw.js）、アイコン
 worker/              Cloudflare Worker（/api/scores）

@@ -8,11 +8,22 @@
 // server answers the same paths from memory. Every link inside a page is relative, so the
 // build still works under a repository subpath (vite.config.ts keeps `base: './'`).
 // The game's WEB link (src/game/gameScene.ts) opens these paths.
+//
+// On desktops the pages show the AdMax banners of the game page (src/ui/adConfig.ts)
+// beside the text: see adsHtml.
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Marked, type Token } from 'marked';
 import type { Plugin } from 'vite';
+import {
+  AD_H,
+  AD_MIN_GAP,
+  AD_W,
+  ADMAX_ID_LEFT,
+  ADMAX_ID_RIGHT,
+  ADMAX_SDK_URL,
+} from '../src/ui/adConfig.ts';
 
 /** Canonical origin of the site, with the trailing slash. */
 const SITE = 'https://hetzer.precision-marks.com/';
@@ -75,6 +86,32 @@ const PAGES: Page[] = [
 /** Image files the READMEs show, copied from docs/images/. */
 const IMAGES = ['title.png', 'gameplay.png'];
 
+/** Width of main and footer, padding included (46rem + 2 × 1.25rem). */
+const CONTENT_W = '48.5rem';
+/** Window width from which a banner fits on each side of the centered text. */
+const TWO_ADS_MIN_W = 776 + 2 * (AD_W + 2 * AD_MIN_GAP);
+
+// Banners (see adsHtml). Below TWO_ADS_MIN_W only the right one, with the page narrowed
+// to keep it clear of the text; from there one in the middle of each side.
+const AD_STYLE = `
+.ad {
+  position: fixed; top: max(${AD_MIN_GAP}px, calc(50vh - ${AD_H / 2}px)); right: ${AD_MIN_GAP}px;
+  width: ${AD_W}px; height: ${AD_H}px; overflow: hidden;
+}
+.ad-placeholder {
+  box-sizing: border-box; border: 1px dashed var(--fg); opacity: 0.5;
+  text-align: center; line-height: ${AD_H - 2}px; font-size: 13px;
+}
+html.ads body { padding-right: ${AD_W + 2 * AD_MIN_GAP}px; }
+.ad-left { display: none; }
+@media (min-width: ${TWO_ADS_MIN_W}px) {
+  html.ads body { padding-right: 0; }
+  .ad-left { display: block; right: auto; }
+  .ad-left { left: calc((100vw - ${CONTENT_W}) / 4 - ${AD_W / 2}px); }
+  .ad-right { right: calc((100vw - ${CONTENT_W}) / 4 - ${AD_W / 2}px); }
+}
+`;
+
 const STYLE = `
 :root { color-scheme: dark; --fg: #46ff78; --bright: #b4ffc8; --dim: #2aa04c; --line: #1d5c31; --link: #e6ffee; }
 html { background: #000; -webkit-text-size-adjust: 100%; }
@@ -110,7 +147,51 @@ img { max-width: 100%; height: auto; border: 1px solid var(--line); vertical-ali
 ::selection { background: var(--fg); color: #000; text-shadow: none; }
 footer { padding-top: 1rem; padding-bottom: 2rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--dim); }
 footer a { color: var(--fg); margin-right: 1.5em; }
-`;
+${AD_STYLE}`;
+
+/**
+ * Script that adds the banners on desktops (not on touch screens), in the format of the
+ * AdMax asynchronous tag, and then loads the SDK. The SDK reads the slots once when it
+ * loads, so the left one is made only if the window is wide enough for it at that time.
+ * With `real` false (dev server), ?ads=1 draws empty frames in their place instead.
+ */
+function adsHtml(real: boolean): string {
+  if (real && !ADMAX_ID_RIGHT) return '';
+  const ids = JSON.stringify({ right: ADMAX_ID_RIGHT, left: ADMAX_ID_LEFT });
+  return `<script>
+(() => {
+  if (matchMedia('(pointer: coarse)').matches) return;
+  const real = ${real};
+  if (!real && !/[?&]ads=1(&|$)/.test(location.search)) return;
+  const ids = ${ids};
+  const sides = ['right'];
+  if ((!real || ids.left) && innerWidth >= ${TWO_ADS_MIN_W}) sides.push('left');
+  document.documentElement.classList.add('ads');
+  for (const side of sides) {
+    const frame = document.createElement('div');
+    frame.className = 'ad ad-' + side;
+    if (real) {
+      const ad = document.createElement('div');
+      ad.className = 'admax-ads';
+      ad.dataset.admaxId = ids[side];
+      ad.style.cssText = 'display:inline-block;width:${AD_W}px;height:${AD_H}px';
+      frame.appendChild(ad);
+      (window.admaxads = window.admaxads || []).push({ admax_id: ids[side], type: 'banner' });
+    } else {
+      frame.classList.add('ad-placeholder');
+      frame.textContent = 'AD ${AD_W}\u00d7${AD_H}';
+    }
+    document.body.appendChild(frame);
+  }
+  if (real) {
+    const s = document.createElement('script');
+    s.src = '${ADMAX_SDK_URL}';
+    s.async = true;
+    document.body.appendChild(s);
+  }
+})();
+</script>`;
+}
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -132,7 +213,7 @@ function mapHref(href: string, page: Page): string {
   return `${REPO}/blob/main/${href}`;
 }
 
-function renderPage(rootDir: string, page: Page, beacon: string): string {
+function renderPage(rootDir: string, page: Page, beacon: string, real: boolean): string {
   const md = readFileSync(resolve(rootDir, page.readme), 'utf8');
   const marked = new Marked({
     gfm: true,
@@ -186,6 +267,7 @@ ${body}
   <a href="${REPO}">${esc(f.source)}</a>
   <a href="${f.homeUrl}">${esc(f.home)}</a>
 </footer>
+${adsHtml(real)}
 ${beacon}
 </body>
 </html>
@@ -222,7 +304,7 @@ export function aboutPages(beacon = ''): Plugin {
     },
     generateBundle() {
       for (const page of PAGES) {
-        this.emitFile({ type: 'asset', fileName: `${page.path}index.html`, source: renderPage(rootDir, page, beacon) });
+        this.emitFile({ type: 'asset', fileName: `${page.path}index.html`, source: renderPage(rootDir, page, beacon, true) });
       }
       for (const name of IMAGES) {
         this.emitFile({
@@ -246,7 +328,7 @@ export function aboutPages(beacon = ''): Plugin {
             return;
           }
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          res.end(renderPage(rootDir, page, ''));
+          res.end(renderPage(rootDir, page, '', false));
           return;
         }
         if (path.startsWith(SITE_IMAGE_DIR) && IMAGES.includes(path.slice(SITE_IMAGE_DIR.length))) {

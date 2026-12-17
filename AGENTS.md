@@ -52,9 +52,11 @@ src/render/modelFaces.ts     hand-written model faces for it (the original has e
 src/audio/beep.ts        8253 beeper emulation (divisors, priorities, VSYNC ticks)
 src/data/                models and tables extracted from the executable (do not hand-edit)
 src/ui/touchControls.ts  on-screen stick and buttons for touch screens (sets keys on Input)
+src/ui/sideAds.ts        Ninja AdMax banners beside the game screen (desktops only, built site only)
+src/ui/adConfig.ts       AdMax slot IDs and banner size, shared with the About pages (tools/aboutPages.ts)
 src/debug/modelViewer.ts ?viewer
 public/                  PWA manifest, service worker (sw.js), icons (tools/make_icons.py)
-tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the READMEs, sitemap.xml, robots.txt
+tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the READMEs, their AdMax banners, sitemap.xml, robots.txt
 worker/                  Cloudflare Worker: /api/scores on Workers KV (one key per month of the player's local time)
 tools/devScoresApi.ts    Vite plugin: the same API in memory for `npm run dev`
 ```

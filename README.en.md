@@ -2,13 +2,11 @@
 
 [日本語](README.md) | **English**
 
-**A browser revival of _HETZER_, a 3D wireframe hover-tank game for the NEC PC-9801 (1989).**
+**A browser revival of _HETZER_, a 3D wireframe hover-tank game for the NEC PC-9801 (1989). It also has online rankings.**
 
 The original C source was lost long ago, so the game was rebuilt from its own executable: the DOS binary was unpacked, disassembled and decompiled, and its logic, models and tables were ported to TypeScript. The result plays like the original and looks like a vector-scan arcade monitor.
 
 ### ▶ [Play in your browser](https://hetzer.precision-marks.com/)
-
-The game page uses Cloudflare Web Analytics to count visits. It is anonymous, sets no cookies and collects nothing that identifies you.
 
 <p align="center">
   <img src="docs/images/title.png" width="48%" alt="NEU HETZER title screen">
