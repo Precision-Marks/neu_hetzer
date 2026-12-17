@@ -4,11 +4,11 @@
 import { parseTable, type ScoreEntry } from '../game/hiscoreTable';
 
 /** Relative to the page, so it follows the site's base path. */
-const API_URL = 'api/scores';
+const API_PATH = 'api/scores';
 const TIMEOUT_MS = 5000;
 
 export interface WorldBoard {
-  /** UTC month of the table, YYYY-MM. */
+  /** Month of the table on the player's own calendar, YYYY-MM. */
   month: string;
   scores: ScoreEntry[];
 }
@@ -20,8 +20,16 @@ function parseBoard(x: unknown): WorldBoard | null {
   return { month, scores: parseTable(scores) };
 }
 
+/**
+ * The server picks the month's table by its own clock plus `tz`, this device's offset from
+ * UTC in minutes (east positive), so the table changes at the player's local midnight.
+ */
+function apiUrl(): string {
+  return `${API_PATH}?tz=${-new Date().getTimezoneOffset()}`;
+}
+
 async function call(init?: RequestInit): Promise<unknown> {
-  const res = await fetch(API_URL, { ...init, cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(apiUrl(), { ...init, cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

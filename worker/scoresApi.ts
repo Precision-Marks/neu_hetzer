@@ -1,11 +1,14 @@
 // WORLD HI-SCORE API (docs/hiscore.md), used by the Worker (worker/index.ts) and by the
 // dev server (tools/devScoresApi.ts, with an in-memory store).
 //
-//   GET  /api/scores  -> {"month":"2026-12","scores":[{"n":"ABC","s":12345}, ...]}
-//   POST /api/scores  {"n":"ABC","s":12345} -> {"month", "scores", "rank"}
+//   GET  /api/scores?tz=540  -> {"month":"2026-12","scores":[{"n":"ABC","s":12345}, ...]}
+//   POST /api/scores?tz=540  {"n":"ABC","s":12345} -> {"month", "scores", "rank"}
 //
-// One KV key per UTC month (scores:2026-12), so the table starts empty every month by
-// itself. Read-modify-write is not atomic: two posts at the same moment may lose one.
+// One KV key per month (scores:2026-12), so the table starts empty every month by itself.
+// The month is the one on the player's own calendar: `tz` is the client's offset from UTC
+// in minutes (east positive), added to the server's clock. Around the turn of a month,
+// players in different time zones therefore read and write different tables for a while.
+// Read-modify-write is not atomic: two posts at the same moment may lose one.
 //
 // Per client IP (the cf-connecting-ip header; requests without it, as on the dev server,
 // skip both):
@@ -34,19 +37,32 @@ export interface RateLimiterLike {
 }
 
 /**
- * An entry as kept in KV. `h` is the tag of the IP that posted it (absent: no cap). `t` is
- * when it was posted, in seconds since the epoch (absent in entries older than this
- * field); nothing reads it yet, it is kept for later uses such as tables by other periods.
- * Neither is sent to clients.
+ * An entry as kept in KV. `h` is the tag of the IP that posted it (absent: no cap); it is
+ * not sent to clients.
  */
 interface StoredEntry extends ScoreEntry {
   h?: string;
-  t?: number;
 }
 
-/** Month of `now` in UTC, as YYYY-MM. */
-export function monthOf(now: Date): string {
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+/** Time zone offsets in use around the world, in minutes east of UTC (UTC-12 .. UTC+14). */
+const TZ_MIN = -12 * 60;
+const TZ_MAX = 14 * 60;
+
+/**
+ * The client's offset from UTC in minutes (east positive), from the `tz` query parameter.
+ * A missing or impossible value counts as UTC.
+ */
+export function tzOf(request: Request): number {
+  const raw = new URL(request.url).searchParams.get('tz');
+  if (raw === null || !/^-?\d{1,3}$/.test(raw)) return 0;
+  const tz = Number(raw);
+  return tz >= TZ_MIN && tz <= TZ_MAX ? tz : 0;
+}
+
+/** Month of `now` on a clock `tzMinutes` east of UTC, as YYYY-MM. */
+export function monthOf(now: Date, tzMinutes = 0): string {
+  const local = new Date(now.getTime() + tzMinutes * 60000);
+  return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -75,10 +91,9 @@ async function load(kv: KvLike, key: string): Promise<StoredEntry[]> {
   return x
     .filter(isValidEntry)
     .map((e): StoredEntry => {
-      const { h, t } = e as { h?: unknown; t?: unknown };
+      const { h } = e as { h?: unknown };
       const entry: StoredEntry = { n: e.n, s: e.s };
       if (typeof h === 'string') entry.h = h;
-      if (typeof t === 'number' && Number.isInteger(t)) entry.t = t;
       return entry;
     })
     .sort((a, b) => b.s - a.s) // stable: equal scores keep their order
@@ -121,7 +136,7 @@ function insertCapped(list: StoredEntry[], entry: StoredEntry): { list: StoredEn
  * the cf-connecting-ip header, which Cloudflare sets on every request.
  */
 export async function handleScores(request: Request, kv: KvLike, now: Date, limiter?: RateLimiterLike): Promise<Response> {
-  const month = monthOf(now);
+  const month = monthOf(now, tzOf(request));
   const key = `scores:${month}`;
   if (request.method === 'GET') {
     return json({ month, scores: publicTable(await load(kv, key)) });
@@ -144,7 +159,7 @@ export async function handleScores(request: Request, kv: KvLike, now: Date, limi
     }
     if (!isValidEntry(body)) return json({ error: 'bad entry' }, 400);
     if (!isPossibleScore(body.s)) return json({ month, scores: publicTable(await load(kv, key)), rank: null });
-    const entry: StoredEntry = { n: body.n, s: body.s, t: Math.floor(now.getTime() / 1000) };
+    const entry: StoredEntry = { n: body.n, s: body.s };
     if (ip !== null) entry.h = await ipTag(ip, month);
     const { list, rank } = insertCapped(await load(kv, key), entry);
     if (rank !== null) await kv.put(key, JSON.stringify(list));

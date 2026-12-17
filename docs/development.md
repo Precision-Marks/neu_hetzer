@@ -65,7 +65,7 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 ### ハイスコア API（WORLD HI-SCORE）
 
-Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores` だけを受け持ち、それ以外のパスは静的アセットとして配信される（`wrangler.jsonc` の `assets.run_worker_first`）。処理の本体は [worker/scoresApi.ts](../worker/scoresApi.ts)、表の操作はゲームと共通の `src/game/hiscoreTable.ts`。データは Workers KV（バインディング `SCORES`）に、月ごとのキー `scores:YYYY-MM`（UTC）で置く。月が変わると新しいキーになるので、リセットの作業はいらない。
+Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores` だけを受け持ち、それ以外のパスは静的アセットとして配信される（`wrangler.jsonc` の `assets.run_worker_first`）。処理の本体は [worker/scoresApi.ts](../worker/scoresApi.ts)、表の操作はゲームと共通の `src/game/hiscoreTable.ts`。データは Workers KV（バインディング `SCORES`）に、月ごとのキー `scores:YYYY-MM` で置く（月はプレイヤーの現地時刻で決める。[hiscore.md](hiscore.md) の 7 節）。月が変わると新しいキーになるので、リセットの作業はいらない。
 
 - 最初の 1 回だけ、KV のネームスペース `HETZER_SCORES` を作り、表示された id を `wrangler.jsonc` の `kv_namespaces` に書く: `npx wrangler kv namespace create HETZER_SCORES`。ネームスペースの名前（ダッシュボードでの表示名）とバインディング名は別物で、コードからはバインディング名 `SCORES` で使う。wrangler が表示する設定例のバインディング名は `HETZER_SCORES` になっているが、書き写すのは id だけでよい
 - 開発サーバ（`npm run dev`）では、[tools/devScoresApi.ts](../tools/devScoresApi.ts) の Vite プラグインが同じ処理をメモリ上の KV で動かす。サーバを再起動すると消える。`curl -X POST -H 'content-type: application/json' --data '{"n":"ABC","s":1500}' localhost:5173/api/scores` で登録できる。

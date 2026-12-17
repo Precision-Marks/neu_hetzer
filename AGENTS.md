@@ -55,7 +55,7 @@ src/ui/touchControls.ts  on-screen stick and buttons for touch screens (sets key
 src/debug/modelViewer.ts ?viewer
 public/                  PWA manifest, service worker (sw.js), icons (tools/make_icons.py)
 tools/aboutPages.ts      Vite plugin: About pages (about/, ja/about/) from the READMEs, sitemap.xml, robots.txt
-worker/                  Cloudflare Worker: /api/scores on Workers KV (one key per UTC month)
+worker/                  Cloudflare Worker: /api/scores on Workers KV (one key per month of the player's local time)
 tools/devScoresApi.ts    Vite plugin: the same API in memory for `npm run dev`
 ```
 

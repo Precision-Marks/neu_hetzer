@@ -120,7 +120,7 @@ USB / Bluetooth のゲームパッド（Gamepad API の標準配置）でも操�
 
 | 項目 | 内容 |
 |---|---|
-| ランキング | YOUR HI-SCORE（localStorage `neu_hetzer_scores`、TOP30）と WORLD HI-SCORE（Cloudflare Worker + KV、今月の TOP30、毎月 UTC で自動リセット） |
+| ランキング | YOUR HI-SCORE（localStorage `neu_hetzer_scores`、TOP30）と WORLD HI-SCORE（Cloudflare Worker + KV、今月の TOP30、プレイヤーの現地時刻で月が変わると自動リセット） |
 | 表示 | デモのラウンドが終わるたびに、3D 表示部に YOUR → WORLD を 6 秒ずつ表示（3 列 × 10 行）。表示中は 3D 表示部の物体と文字を消す。WORLD では、YOUR にある記録と同じ名前・スコアの行（自分の記録）を白、それ以外を緑で表示 |
 | イニシャル入力 | ゲームオーバー（`G A M E   O V E R` の表示のあと）で YOUR か WORLD に入賞していれば表示する。見出しは `OUTSTANDING, PANZER COMMANDER!`（WORLD 1 位なら `THE GREATEST PANZER COMMANDER IN THE WORLD!`）。A〜Z とピリオドの 3 文字を、← → と FIRE、またはキーボードの直接入力で入れる。前回のイニシャルが初期値。制限時間 30 秒 |
 | 登録後 | 登録したランキングを表示し、今回の行を白で示してからデモへ |
