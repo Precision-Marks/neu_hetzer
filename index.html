@@ -61,6 +61,10 @@
       -webkit-tap-highlight-color: transparent;
     }
     #touch { position: fixed; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+    /* Shown without JavaScript only (the <noscript> text). */
+    .nojs { max-width: 46rem; margin: 0 auto; padding: 1em 1.25rem; color: #3f3; font: 16px/1.8 sans-serif; }
+    .nojs a { color: #3f3; }
+    html:has(.nojs), html:has(.nojs) body { height: auto; overflow: auto; }
     #safe-area-probe {
       position: fixed; visibility: hidden; pointer-events: none;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -69,13 +73,42 @@
 </head>
 <body>
   <canvas id="screen"></canvas>
+  <!-- Without JavaScript: what the game is. Ad bidders and crawlers read this page as HTML,
+       without running scripts, so this is also the only text they find on it. -->
   <noscript>
-    <p style="color:#3f3;font-family:sans-serif;padding:1em">
-      NEU HETZER（ノイ ヘッツァー）は、1989 年に PC-9801 向けに作られた 3D ワイヤフレームの戦車ゲーム HETZER（ヘッツァー）をブラウザで遊べるように復刻したものです。遊ぶには JavaScript を有効にしてください。
-      <a style="color:#3f3" href="ja/about/">ゲームの紹介</a>
-      <a style="color:#3f3" href="about/">About (English)</a>
-      <a style="color:#3f3" href="https://github.com/Precision-Marks/neu_hetzer">GitHub のリポジトリ</a>
-    </p>
+    <main class="nojs">
+      <h1>NEU HETZER（ノイ ヘッツァー）3D ワイヤフレーム戦車ゲーム</h1>
+      <p>1989 年に PC-9801 向けに作られた 3D ワイヤフレームの戦車ゲーム「HETZER（ヘッツァー）」を、ブラウザで遊べるように復刻しました。オリジナルの C のソースコードは失われていたため、残っていた実行ファイル HETZER.EXE を逆アセンブル・逆コンパイルして、ゲームロジック・敵の思考・スコアを 1989 年版のとおりに作り直しています。画面はベクタースキャンモニタ風の緑の線で描きます。インストール不要で、パソコンのキーボード、ゲームパッド、スマートフォンやタブレットのタッチ操作で遊べます。</p>
+      <p><strong>遊ぶには JavaScript を有効にしてください。</strong></p>
+
+      <h2>ミッション</h2>
+      <p>HETZER は空挺部隊と協力し、敵の前線奥深くの司令部を強襲するために開発された、軽量・高機動のホバータンクです。プレイヤーは HETZER を操り、敵の防衛部隊を排除しながらすべての敵司令部（HQ）を撃破し、味方のジェットヘリとドッキングして戦域から離脱します。</p>
+      <ul>
+        <li>LINX: 敵の偵察車両。司令部の回りを巡回し、HETZER を発見すると司令部に通報して牽制攻撃を行う。装甲は薄いが高速で機敏。</li>
+        <li>BLITZ: 敵の中戦車。HETZER を発見した司令部から次々に出撃する。速度・装甲・武装のバランスがよい。</li>
+        <li>PIKE: 司令部防衛用の新型重戦車。厚い装甲と旋回砲塔を持ち、レベルが上がるほど多く出現する。</li>
+        <li>HQ（司令部）: 撃破目標。動かないが装甲が厚く、敵戦車を次々に繰り出す。</li>
+      </ul>
+      <p>砲弾は至近距離ほど、また前面より側面、側面より後面に当てたほうが大きなダメージを与えます。ヘリとドッキングする前に敵防衛部隊を全滅させると、ミッションクリアボーナスは 2 倍になります。</p>
+
+      <h2>操作</h2>
+      <ul>
+        <li>↑ / ↓: 前進・後退</li>
+        <li>← / →: 車体の左旋回・右旋回</li>
+        <li>Z / X: 砲塔の左旋回・右旋回</li>
+        <li>スペース: 砲弾発射（デモ中はゲーム開始）</li>
+        <li>P / Pause: 一時停止</li>
+      </ul>
+      <p>ハイスコアのランキングは、ブラウザに保存される自分の TOP30 と、ネットで集計する今月の TOP30 の 2 種類です。入賞するとイニシャルを 3 文字登録できます。</p>
+
+      <h2>リンク</h2>
+      <ul>
+        <li><a href="ja/about/">ゲームの紹介と遊び方</a></li>
+        <li><a href="about/">About (English)</a></li>
+        <li><a href="https://github.com/Precision-Marks/neu_hetzer">GitHub のリポジトリ</a></li>
+      </ul>
+      <p>Copyright (C) 1989-2026 Takeshi Inoue (Precision Marks)</p>
+    </main>
   </noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
