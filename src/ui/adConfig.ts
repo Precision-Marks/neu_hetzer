@@ -2,6 +2,12 @@
 // (tools/aboutPages.ts). Both show the same slot to the right of their content on desktops.
 
 /**
+ * Whether the built site loads the ads. False: no ads and no ad code runs; the dev
+ * server's ?ads=1 still draws empty frames where they go.
+ */
+export const ADS_ENABLED: boolean = false;
+
+/**
  * Ad slot ID from the AdMax dashboard (PC banner, AD_W × AD_H, asynchronous tag: the
  * value of data-admax-id). Empty: no ads.
  */

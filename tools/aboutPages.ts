@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Marked, type Token } from 'marked';
 import type { Plugin } from 'vite';
-import { AD_H, AD_MIN_GAP, AD_W, ADMAX_ID, ADMAX_SDK_URL } from '../src/ui/adConfig.ts';
+import { AD_H, AD_MIN_GAP, AD_W, ADMAX_ID, ADMAX_SDK_URL, ADS_ENABLED } from '../src/ui/adConfig.ts';
 
 /** Canonical origin of the site, with the trailing slash. */
 const SITE = 'https://hetzer.precision-marks.com/';
@@ -141,11 +141,11 @@ ${AD_STYLE}`;
 
 /**
  * Script that adds the banner on desktops (not on touch screens), in the format of the
- * AdMax asynchronous tag, and then loads the SDK. With `real` false (dev server), ?ads=1
- * draws an empty frame in its place instead.
+ * AdMax asynchronous tag, and then loads the SDK (nothing with ADS_ENABLED false). With
+ * `real` false (dev server), ?ads=1 draws an empty frame in its place instead.
  */
 function adsHtml(real: boolean): string {
-  if (real && !ADMAX_ID) return '';
+  if (real && (!ADS_ENABLED || !ADMAX_ID)) return '';
   return `<script>
 (() => {
   if (matchMedia('(pointer: coarse)').matches) return;

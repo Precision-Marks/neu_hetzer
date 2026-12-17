@@ -7,7 +7,7 @@
 // So the slot is made at start-up.
 
 import { SCREEN_H, SCREEN_W, type Rect } from '../render/vector';
-import { AD_H, AD_MIN_GAP as MIN_GAP, AD_W, ADMAX_ID, ADMAX_SDK_URL } from './adConfig';
+import { AD_H, AD_MIN_GAP as MIN_GAP, AD_W, ADMAX_ID, ADMAX_SDK_URL, ADS_ENABLED } from './adConfig';
 
 /** The banner's place: top-left corner and scale (below 1 only in windows lower than AD_H). */
 export interface AdPlace {
@@ -56,11 +56,12 @@ export class SideAds {
   private readonly slot: HTMLElement;
 
   /**
-   * The banner for this page, or null without an ad ID. `placeholder` draws an empty
+   * The banner for this page, or null when ads are off or there is no ad ID.
+   * `placeholder` draws an empty
    * frame instead of loading the ad (development; see main.ts).
    */
   static create(placeholder: boolean): SideAds | null {
-    if (!placeholder && ADMAX_ID === '') return null;
+    if (!placeholder && (!ADS_ENABLED || ADMAX_ID === '')) return null;
     return new SideAds(placeholder);
   }
 
