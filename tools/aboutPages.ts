@@ -9,21 +9,14 @@
 // build still works under a repository subpath (vite.config.ts keeps `base: './'`).
 // The game's WEB link (src/game/gameScene.ts) opens these paths.
 //
-// On desktops the pages show the AdMax banners of the game page (src/ui/adConfig.ts)
-// beside the text: see adsHtml.
+// On desktops the pages show the AdMax banner of the game page (src/ui/adConfig.ts) to
+// the right of the text: see adsHtml.
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Marked, type Token } from 'marked';
 import type { Plugin } from 'vite';
-import {
-  AD_H,
-  AD_MIN_GAP,
-  AD_W,
-  ADMAX_ID_LEFT,
-  ADMAX_ID_RIGHT,
-  ADMAX_SDK_URL,
-} from '../src/ui/adConfig.ts';
+import { AD_H, AD_MIN_GAP, AD_W, ADMAX_ID, ADMAX_SDK_URL } from '../src/ui/adConfig.ts';
 
 /** Canonical origin of the site, with the trailing slash. */
 const SITE = 'https://hetzer.precision-marks.com/';
@@ -88,11 +81,11 @@ const IMAGES = ['title.png', 'gameplay.png'];
 
 /** Width of main and footer, padding included (46rem + 2 × 1.25rem). */
 const CONTENT_W = '48.5rem';
-/** Window width from which a banner fits on each side of the centered text. */
-const TWO_ADS_MIN_W = 776 + 2 * (AD_W + 2 * AD_MIN_GAP);
+/** Window width from which the banner fits to the right of the centered text. */
+const WIDE_MIN_W = 776 + 2 * (AD_W + 2 * AD_MIN_GAP);
 
-// Banners (see adsHtml). Below TWO_ADS_MIN_W only the right one, with the page narrowed
-// to keep it clear of the text; from there one in the middle of each side.
+// Banner (see adsHtml). Below WIDE_MIN_W it sits at the right edge, with the page narrowed
+// to keep it clear of the text; from there in the middle of the right side.
 const AD_STYLE = `
 .ad {
   position: fixed; top: max(${AD_MIN_GAP}px, calc(50vh - ${AD_H / 2}px)); right: ${AD_MIN_GAP}px;
@@ -103,12 +96,9 @@ const AD_STYLE = `
   text-align: center; line-height: ${AD_H - 2}px; font-size: 13px;
 }
 html.ads body { padding-right: ${AD_W + 2 * AD_MIN_GAP}px; }
-.ad-left { display: none; }
-@media (min-width: ${TWO_ADS_MIN_W}px) {
+@media (min-width: ${WIDE_MIN_W}px) {
   html.ads body { padding-right: 0; }
-  .ad-left { display: block; right: auto; }
-  .ad-left { left: calc((100vw - ${CONTENT_W}) / 4 - ${AD_W / 2}px); }
-  .ad-right { right: calc((100vw - ${CONTENT_W}) / 4 - ${AD_W / 2}px); }
+  .ad { right: calc((100vw - ${CONTENT_W}) / 4 - ${AD_W / 2}px); }
 }
 `;
 
@@ -150,39 +140,33 @@ footer a { color: var(--fg); margin-right: 1.5em; }
 ${AD_STYLE}`;
 
 /**
- * Script that adds the banners on desktops (not on touch screens), in the format of the
- * AdMax asynchronous tag, and then loads the SDK. The SDK reads the slots once when it
- * loads, so the left one is made only if the window is wide enough for it at that time.
- * With `real` false (dev server), ?ads=1 draws empty frames in their place instead.
+ * Script that adds the banner on desktops (not on touch screens), in the format of the
+ * AdMax asynchronous tag, and then loads the SDK. With `real` false (dev server), ?ads=1
+ * draws an empty frame in its place instead.
  */
 function adsHtml(real: boolean): string {
-  if (real && !ADMAX_ID_RIGHT) return '';
-  const ids = JSON.stringify({ right: ADMAX_ID_RIGHT, left: ADMAX_ID_LEFT });
+  if (real && !ADMAX_ID) return '';
   return `<script>
 (() => {
   if (matchMedia('(pointer: coarse)').matches) return;
   const real = ${real};
   if (!real && !/[?&]ads=1(&|$)/.test(location.search)) return;
-  const ids = ${ids};
-  const sides = ['right'];
-  if ((!real || ids.left) && innerWidth >= ${TWO_ADS_MIN_W}) sides.push('left');
+  const id = ${JSON.stringify(ADMAX_ID)};
   document.documentElement.classList.add('ads');
-  for (const side of sides) {
-    const frame = document.createElement('div');
-    frame.className = 'ad ad-' + side;
-    if (real) {
-      const ad = document.createElement('div');
-      ad.className = 'admax-ads';
-      ad.dataset.admaxId = ids[side];
-      ad.style.cssText = 'display:inline-block;width:${AD_W}px;height:${AD_H}px';
-      frame.appendChild(ad);
-      (window.admaxads = window.admaxads || []).push({ admax_id: ids[side], type: 'banner' });
-    } else {
-      frame.classList.add('ad-placeholder');
-      frame.textContent = 'AD ${AD_W}\u00d7${AD_H}';
-    }
-    document.body.appendChild(frame);
+  const frame = document.createElement('div');
+  frame.className = 'ad';
+  if (real) {
+    const ad = document.createElement('div');
+    ad.className = 'admax-ads';
+    ad.dataset.admaxId = id;
+    ad.style.cssText = 'display:inline-block;width:${AD_W}px;height:${AD_H}px';
+    frame.appendChild(ad);
+    (window.admaxads = window.admaxads || []).push({ admax_id: id, type: 'banner' });
+  } else {
+    frame.classList.add('ad-placeholder');
+    frame.textContent = 'AD ${AD_W}\u00d7${AD_H}';
   }
+  document.body.appendChild(frame);
   if (real) {
     const s = document.createElement('script');
     s.src = '${ADMAX_SDK_URL}';
