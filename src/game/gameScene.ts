@@ -429,7 +429,10 @@ export class GameScene implements Scene {
     else this.register(initials, entry);
   }
 
-  /** Save the entry in the tables it made and show them. */
+  /**
+   * Save the entry in the tables it made and show one of them: the WORLD page when it made
+   * the WORLD table (even if it also made YOUR), else the YOUR page.
+   */
   private register(initials: string, entry: InitialsEntry): void {
     saveInitials(initials);
     this.entry = null;
@@ -441,7 +444,7 @@ export class GameScene implements Scene {
       this.localScores = list;
       saveLocalScores(list);
       this.g.hiScore = Math.max(this.g.hiScore, list[0]?.s ?? 0);
-      pages.push({ kind: 'your', highlight: rank });
+      if (worldRank === null) pages.push({ kind: 'your', highlight: rank });
     }
     if (worldRank !== null) {
       this.worldPost = 'sending';
