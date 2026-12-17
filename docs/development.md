@@ -107,6 +107,7 @@ Worker のスクリプト [worker/index.ts](../worker/index.ts) が `/api/scores
 
 ```
 docs/
+  README.md          資料の一覧
   development.md     この開発メモ
   analysis.md        EXE 解析結果の仕様書（座標系、敵 AI、テーブル類など）
   implementation.md  Step 1 の実装方針と作業計画
