@@ -8,6 +8,8 @@
 
 ### ▶ [ブラウザで遊ぶ](https://hetzer.precision-marks.com/)
 
+[ミッション](#ミッション) · [操作](#操作) · [基本戦術](#基本戦術)
+
 <p align="center">
   <img src="docs/images/title.png" width="48%" alt="NEU HETZER のタイトル画面">
   <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER のプレイ画面">

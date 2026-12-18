@@ -8,6 +8,8 @@ The original C source was lost long ago, so the game was rebuilt from its own ex
 
 ### ▶ [Play in your browser](https://hetzer.precision-marks.com/)
 
+[The mission](#the-mission) · [Controls](#controls) · [Basic tactics](#basic-tactics)
+
 <p align="center">
   <img src="docs/images/title.png" width="48%" alt="NEU HETZER title screen">
   <img src="docs/images/gameplay.png" width="48%" alt="NEU HETZER gameplay">

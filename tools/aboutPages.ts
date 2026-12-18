@@ -197,10 +197,25 @@ function mapHref(href: string, page: Page): string {
   return `${REPO}/blob/main/${href}`;
 }
 
+/** Heading id the way GitHub makes it, so that the READMEs' #links work on both. */
+function headingSlug(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+    .replace(/ /g, '-');
+}
+
 function renderPage(rootDir: string, page: Page, beacon: string, real: boolean): string {
   const md = readFileSync(resolve(rootDir, page.readme), 'utf8');
   const marked = new Marked({
     gfm: true,
+    renderer: {
+      heading({ tokens, depth }) {
+        const id = headingSlug(this.parser.parseInline(tokens, this.parser.textRenderer));
+        return `<h${depth} id="${esc(id)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      },
+    },
     walkTokens(token: Token) {
       if (token.type === 'link' || token.type === 'image') {
         token.href = mapHref(token.href, page);
