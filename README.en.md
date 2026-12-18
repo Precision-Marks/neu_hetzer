@@ -42,11 +42,21 @@ You get an extra tank at 10,000 points and then every 100,000 points.
 | Space | Fire (and start the game) |
 | P / Pause | Pause; press any key to resume |
 
-A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for the turret, A or RT to fire, START to pause.
+A gamepad works too: D-pad or left stick to move, LB / RB or the right stick for the turret, A or RT to fire, START to pause. A game started from the gamepad alone has no sound, so start your first game with the Space key.
 
-On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right. A finger can slide without lifting, from forward to reverse on the stick or from one button to another.
+On a phone or tablet, on-screen controls appear instead: a stick on the left to move, and turret (◁ ▷) and FIRE buttons on the right.
 
-Chrome is the recommended desktop browser. Browsers keep pages silent until you press a key (or lift your finger on a touch screen), so the sound starts then; gamepad buttons alone do not count.
+## Basic tactics
+
+- **Fight with the turret.** The turret turns all the way around, and that is what sets HETZER apart. Don't steer at the enemy: aim only the turret at it and fire. The fan on the radar shows where the turret points.
+  - When the enemy attacks, turn the turret about 45° to the front left or front right and fight back.
+  - When you have passed an HQ, or an enemy comes close, turn the turret to the side or a little to the rear.
+  - At first, practice leading your shots on the obstacles with the turret turned in various directions.
+- **Go for the HQ first.** While no enemy shows on the radar, follow the indicator at the top left (ENEMY TO FRONT and so on) to the nearest HQ, and attack as soon as you see it. Enemy tanks come out of the HQ, so the sooner you destroy it, the easier the fight.
+- **Keep moving.** The enemy aims well and almost always hits a tank that stands still. Keep moving, and don't let an enemy shoot at you straight from the front or the rear.
+- **Watch your back.** Hits from behind do heavy damage. Keep an eye on the radar so that no enemy gets behind you.
+- **Learn how a hover tank moves.** It carries a lot of momentum and drifts sideways as it turns. Its top speed in reverse is much lower than going forward.
+- **Get out when surrounded.** If many enemies close in, pull back and regroup.
 
 ## Faithful, with a few changes
 
@@ -57,8 +67,6 @@ The game logic follows the original closely, and the speeds, AI and scoring matc
   - Corner brackets (computers only): switches to full screen and back. Leaving full screen pauses the game.
   - Circled i: opens the game's About page, the web version of this README.
 - High score tables were added: your own top 30, kept in your browser (YOUR HI-SCORE), and this month's top 30 online (WORLD HI-SCORE, reset on the 1st of every month). Make either one and you enter three initials after the game over: pick each letter with ← → and FIRE, or type it on the keyboard. Your last initials are filled in, so if they stay the same, just press FIRE three times. The tables show between demo rounds, with your own scores in white in the WORLD table. In the demo, click (or tap) the high score at the top right to show them at once.
-
-Some controls, messages and timings were changed on purpose. [docs/changes.md](docs/changes.md) lists every change (in Japanese).
 
 ## Author
 
