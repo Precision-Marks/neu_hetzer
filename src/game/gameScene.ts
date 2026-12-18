@@ -40,7 +40,13 @@ const RANK_PAGE_SEC = 6;
 /** FIRE does not start a game in the first second of the ranking (no carry-over from the entry). */
 const RANK_FIRE_GUARD_SEC = 1;
 /** The demo refetches the WORLD HI-SCORE at most this often. */
-const WORLD_REFRESH_MS = 60_000;
+const WORLD_REFRESH_MS = 5 * 60_000;
+/**
+ * After this many refetches with no game in between (the demo left running), the demo
+ * refetches only every WORLD_IDLE_REFRESH_MS, to spare the API's daily request quota.
+ */
+const WORLD_IDLE_REFETCHES = 3;
+const WORLD_IDLE_REFRESH_MS = 2 * 60 * 60_000;
 
 /** What the scene shows: the game (or demo), the initials entry or the ranking pages. */
 type Mode = 'game' | 'entry' | 'ranking';
@@ -113,9 +119,11 @@ export class GameScene implements Scene {
   // ---- high scores (docs/hiscore.md) ----
   private mode: Mode = 'game';
   private localScores: ScoreEntry[] = loadLocalScores();
-  /** Last WORLD HI-SCORE table fetched (null: none, or the last fetch failed). */
+  /** Last WORLD HI-SCORE table fetched (null: none yet; a failed refetch keeps the old one). */
   private world: WorldBoard | null = null;
   private worldFetchedAt = -Infinity;
+  /** Demo refetches since the last game started (the first fetch of the session not counted). */
+  private demoRefetches = 0;
   /** Started when the last tank is lost; the entry decides with its result. */
   private gameOverFetch: Promise<void> | null = null;
   /** Result of gameOverFetch: undefined while it runs, null when it failed. */
@@ -194,6 +202,7 @@ export class GameScene implements Scene {
     const g = this.g;
     this.setMode('game');
     this.gameOverFetch = null;
+    this.demoRefetches = 0;
     g.demo = false;
     g.level = 0;
     g.mission = 0;
@@ -255,7 +264,7 @@ export class GameScene implements Scene {
       this.gameOverBoard = undefined;
       this.gameOverFetch = fetchWorld().then((b) => {
         this.gameOverBoard = b;
-        this.world = b;
+        if (b) this.world = b;
         this.worldFetchedAt = performance.now();
       });
     }
@@ -392,13 +401,19 @@ export class GameScene implements Scene {
     if (mode !== 'game') this.g.text.clearRows(VIEW_TEXT_FIRST, VIEW_TEXT_LAST);
   }
 
-  /** Refetch the WORLD HI-SCORE for the demo's ranking, at most every WORLD_REFRESH_MS. */
+  /**
+   * Refetch the WORLD HI-SCORE for the demo's ranking, at most every WORLD_REFRESH_MS, or
+   * every WORLD_IDLE_REFRESH_MS once the demo has refetched WORLD_IDLE_REFETCHES times.
+   */
   private refreshWorld(): void {
     const now = performance.now();
-    if (now - this.worldFetchedAt < WORLD_REFRESH_MS) return;
+    const interval = this.demoRefetches >= WORLD_IDLE_REFETCHES ? WORLD_IDLE_REFRESH_MS : WORLD_REFRESH_MS;
+    if (now - this.worldFetchedAt < interval) return;
+    if (Number.isFinite(this.worldFetchedAt)) this.demoRefetches++;
     this.worldFetchedAt = now;
     void fetchWorld().then((b) => {
-      this.world = b;
+      // A failed refetch keeps the table shown so far: the next try may be hours away.
+      if (b) this.world = b;
     });
   }
 
