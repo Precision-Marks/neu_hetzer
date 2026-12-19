@@ -38,9 +38,8 @@ function initHqs(g: Game, full: boolean): void {
   const layout = TABLES.missions[g.mission % 8].hq;
   const twoLinx = g.mission >= 8;
   if (full) {
-    g.hqs = layout.map(([x, y]): Hq => ({ status: 2, x, y, timer: 0, hp: 0x78, antenna: 0 }));
+    g.hqs = layout.map(([x, y]): Hq => ({ status: 2, x, y, timer: 0, hp: 0x78, antenna: 0, tanksSent: 0 }));
     g.hqCount = g.hqs.length;
-    g.scoredTanks = 0;
   } else {
     // Surviving HQs return to their table positions (relative to the respawned player).
     g.hqs.forEach((h, i) => {

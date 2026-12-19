@@ -4,7 +4,7 @@
 import { K } from '../core/timing';
 import { atan256, cos256, sin256, turnToward, wrap256, diff256 } from '../core/angle';
 import { TABLES } from '../data/data';
-import { Game, Linx, Tank, Hq, cheb, moveBig } from './world';
+import { Game, Linx, Tank, Hq, HQ_TANK_LIMIT, cheb, moveBig } from './world';
 import { inViewCone } from '../render/view3d';
 
 /** Draw distance (Chebyshev) for enemies. */
@@ -27,16 +27,20 @@ export function spawnLinx(g: Game, hqIndex: number, dir: number, x: number, y: n
   });
 }
 
-function spawnBlitz(g: Game, angle: number, x: number, y: number): void {
-  if (g.blitz.length >= 1) return;
+/** Returns false when the slot is full and no BLITZ was sent out. */
+function spawnBlitz(g: Game, angle: number, x: number, y: number): boolean {
+  if (g.blitz.length >= 1) return false;
   const reload = TABLES.blitz_reload[g.level];
   g.blitz.push({ status: 1, angle, turret: angle, x, y, timer: reload, hp: 0x28, reload });
+  return true;
 }
 
-function spawnPike(g: Game, angle: number, x: number, y: number): void {
-  if (g.pike.length >= 2) return;
+/** Returns false when the slots are full and no PIKE was sent out. */
+function spawnPike(g: Game, angle: number, x: number, y: number): boolean {
+  if (g.pike.length >= 2) return false;
   const reload = TABLES.pike_reload[g.level];
   g.pike.push({ status: 1, angle, turret: angle, x, y, timer: reload, hp: 0x64, reload });
+  return true;
 }
 
 // ------------------------------------------------------------------ common
@@ -364,8 +368,14 @@ export function hqUpdate(g: Game): boolean {
             const a = c.d > 0x1fff ? c.a - 0x80 : c.a;
             const sx = h.x + cos256(a) * 0x200;
             const sy = h.y + sin256(a) * 0x200;
-            if ((g.rand() & 7) < g.level) spawnPike(g, a, sx, sy);
-            else spawnBlitz(g, a, sx, sy);
+            // Port change: an HQ sends out at most HQ_TANK_LIMIT tanks per mission. The
+            // original sent them without end, so waiting beside an HQ scored without limit.
+            // The random draw stays, so that the rest of the game keeps its sequence.
+            const pike = (g.rand() & 7) < g.level;
+            if (h.tanksSent < HQ_TANK_LIMIT) {
+              const sent = pike ? spawnPike(g, a, sx, sy) : spawnBlitz(g, a, sx, sy);
+              if (sent) h.tanksSent++;
+            }
             h.timer = TABLES.hq_spawn_interval[g.level];
             if (c.d > 0x1fff) h.status = 2;
           }

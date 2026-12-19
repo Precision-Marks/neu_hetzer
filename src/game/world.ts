@@ -20,8 +20,11 @@ export const SOUND_EXPLODE = 6;
 /** Obstacles repeat with this period (original wrapped relative coords by 0x3fff). */
 export const WORLD_PERIOD = 0x3fff;
 
-/** BLITZ and PIKE kills that score, per HQ of the mission (port change, see addTankScore). */
-export const SCORED_TANKS_PER_HQ = 6;
+/**
+ * BLITZ and PIKE an HQ sends out in one mission (port change, see hqUpdate). The original
+ * had no limit.
+ */
+export const HQ_TANK_LIMIT = 6;
 
 export interface SoundSink {
   trigger(id: number): void;
@@ -74,6 +77,8 @@ export interface Hq {
   timer: number;
   hp: number;
   antenna: number;
+  /** BLITZ and PIKE sent out in this mission (port change, kept when the player respawns). */
+  tanksSent: number;
 }
 
 export interface Linx {
@@ -162,8 +167,6 @@ export class Game {
   obstacles: Array<{ x: number; y: number }> = [];
   hqs: Hq[] = [];
   hqCount = 0;
-  /** BLITZ and PIKE kills that have scored in this mission (kept when the player respawns). */
-  scoredTanks = 0;
   /** Spare-tank icons shown in the HUD (the original printed ' *' per spare life). */
   livesShown = 0;
 
@@ -256,18 +259,6 @@ export class Game {
   }
 
   // ---- events ----
-
-  /**
-   * Score a destroyed BLITZ or PIKE. Port change: only the first SCORED_TANKS_PER_HQ per
-   * HQ of the mission score, so that waiting beside an HQ for its tanks cannot pay without
-   * end (the original scored every tank).
-   */
-  addTankScore(n: number): void {
-    if (this.demo) return;
-    if (this.scoredTanks >= this.hqs.length * SCORED_TANKS_PER_HQ) return;
-    this.scoredTanks++;
-    this.addScore(n);
-  }
 
   addScore(n: number): void {
     // The demo scores nothing, so the last game's score stays on show until the next game
