@@ -59,6 +59,8 @@ Node.js 22 以降が必要。最初に `npm install` で依存パッケージを
 
 公開先は https://hetzer.precision-marks.com/ （Cloudflare Workers の静的アセット）。`main` にプッシュするたびに、Workers Builds が Git 連携で `npm run build` を実行し、続けて `npx wrangler deploy` で `dist/` を上げる。設定は [wrangler.jsonc](../wrangler.jsonc) にある。`name` はダッシュボードの Worker 名と一致させること。
 
+`main` 以外のブランチにプッシュすると、`npx wrangler deploy` の代わりに `npx wrangler preview` が動き、本番とは別のプレビュー版ができる。これには [wrangler.jsonc](../wrangler.jsonc) の `previews` ブロックが必要で、ないとプルリクエストのチェックが失敗する。本番のスコアに書き込まないように、ブロックは空にしてある。そのため、プレビュー版では WORLD HI-SCORE の API（`/api/scores`）は 503 を返す。
+
 以前の GitHub Pages 用ワークフロー [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)（https://precision-marks.github.io/neu_hetzer/）は、リポジトリを Precision-Marks に移したときに自動実行を止めた。Actions タブから手動で実行したときだけ動く（`workflow_dispatch`）。
 
 アクセス解析には Cloudflare Web Analytics（Cookie なし）を使う。Workers の独自ドメインでは Cloudflare がビーコンを自動で埋め込まないので、[vite.config.ts](../vite.config.ts) のプラグインが `npm run build` のときだけ埋め込む。そのため、開発サーバやヘッドレスでのスクリーンショット撮影は計測されない。サイトトークンは同じファイルの `CF_BEACON_TOKEN` にある（hetzer.precision-marks.com 用）。空にすると埋め込まれない。
