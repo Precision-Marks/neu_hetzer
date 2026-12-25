@@ -422,7 +422,10 @@ function drawRadar(r: VectorRenderer, g: Game): void {
     const v = -sb * d.x + cb * d.y;
     const sx = (u + 0x2000) / 0x80;
     const sy = (0x1fff - v) / 0x80;
-    if (sx > 0 && sx < 0x7f && sy > 0 && sy < 0x7f) r.blip(0x100 + sx + 0.5, sy + 0.5, 1, Color.White);
+    if (sx > 0 && sx < 0x7f && sy > 0 && sy < 0x7f) {
+      r.dot(0x100 + sx + 0.5, sy + 0.5, 2, 1, Color.White);
+      r.halo(0x100 + sx + 0.5, sy + 1, 1, Color.White); // the dot's two lines are at sy + 0.5 and sy + 1.5
+    }
   }
 }
 
