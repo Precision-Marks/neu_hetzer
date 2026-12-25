@@ -1,6 +1,6 @@
 // Cloudflare Workers deployment: serves the Vite build in dist/ as static assets, and
 // /api/* (the WORLD HI-SCORE, docs/hiscore.md) from worker/index.ts.
-// Workers Builds runs `npm run build`, then `npx wrangler deploy`.
+// On main, Workers Builds runs `npm run build`, then `npx wrangler deploy`.
 {
   // Must match the Worker name in the Cloudflare dashboard.
   "name": "neu-hetzer",
@@ -20,5 +20,9 @@
     // POST /api/scores per client IP (worker/scoresApi.ts). One game posts once, so one
     // a minute is plenty for a player. namespace_id is any number unique in the account.
     { "name": "SCORE_POST_LIMITER", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } }
-  ]
+  ],
+  // Branches other than main: Workers Builds runs `npx wrangler preview`, which fails
+  // without this block. Empty on purpose: a preview gets no SCORES binding, so its
+  // /api/scores answers 503 and it cannot write to the production scores.
+  "previews": {}
 }
