@@ -43,10 +43,8 @@ export interface VectorStyle {
   persistence: number;
   /** Diameter of a beam dwell spot (vertex), in beam widths. */
   dwellSize: number;
-  /** Diameter of a blip (isolated spot) in logical pixels. */
-  blipSize: number;
-  /** Peak level of the halo added to the glow around a blip, 0..1. */
-  blipHalo: number;
+  /** Peak level of the halo added to the glow around a small dot (see halo()), 0..1. */
+  dotHalo: number;
 }
 
 export const DEFAULT_STYLE: VectorStyle = {
@@ -55,11 +53,10 @@ export const DEFAULT_STYLE: VectorStyle = {
   glowGain: 1.1,
   persistence: 0.35,
   dwellSize: 1.25,
-  blipSize: 2.8,
-  blipHalo: 0.25,
+  dotHalo: 0.08,
 };
 
-/** Blip halo: a Gaussian as wide as the glow blur, cut off at this many sigmas. */
+/** Dot halo: a Gaussian as wide as the glow blur, cut off at this many sigmas. */
 const HALO_SIGMAS = 2.5;
 const HALO_STOPS = 8;
 
@@ -80,8 +77,8 @@ export class VectorRenderer {
   private buckets: number[][] = [];
   // Dwell-spot buckets, indexed the same way, each a flat [x,y,...] list.
   private spots: number[][] = [];
-  // Blip buckets, the same layout as the dwell spots.
-  private blips: number[][] = [];
+  // Halo buckets, the same layout as the dwell spots.
+  private halos: number[][] = [];
 
   // Uniform scale and offset applied to submitted coordinates (see setTransform).
   private tk = 1;
@@ -103,7 +100,7 @@ export class VectorRenderer {
     for (let i = 0; i < 2 * LEVELS; i++) {
       this.buckets.push([]);
       this.spots.push([]);
-      this.blips.push([]);
+      this.halos.push([]);
     }
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -181,17 +178,17 @@ export class VectorRenderer {
   }
 
   /**
-   * Isolated round spot with a halo (radar blips): the beam resting on one point. The glow
-   * blur spreads such a small area so thin that it all but vanishes, so flush() adds a halo
-   * of its own to the glow.
+   * Extra glow around an isolated dot (radar blips), centered on (x, y). The glow blur
+   * spreads such a small area so thin that it all but vanishes; this brings it up to about
+   * the glow of a line. Draws no dot itself.
    */
-  blip(x: number, y: number, brightness = 1, color: Color = Color.Green): void {
+  halo(x: number, y: number, brightness = 1, color: Color = Color.Green): void {
     if (brightness <= 0) return;
     const level = Math.min(LEVELS - 1, Math.max(0, Math.round(brightness * (LEVELS - 1))));
-    this.blips[color * LEVELS + level].push(x * this.tk + this.tx, y * this.tk + this.ty);
+    this.halos[color * LEVELS + level].push(x * this.tk + this.tx, y * this.tk + this.ty);
   }
 
-  /** Small square dot (e.g. particles). */
+  /** Small square dot (e.g. radar blips, particles). */
   dot(x: number, y: number, size = 1, brightness = 1, color: Color = Color.Green): void {
     const h = size / 2;
     this.line(x - h, y, x + h, y, brightness, color);
@@ -226,7 +223,6 @@ export class VectorRenderer {
         segs.length = 0;
       }
     }
-    this.drawBlips();
 
     // 2. Glow: blurred, half resolution.
     glowCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -234,7 +230,7 @@ export class VectorRenderer {
     glowCtx.filter = `blur(${(style.glowRadius * s) / 2}px)`;
     glowCtx.drawImage(this.beam, 0, 0, this.glow.width, this.glow.height);
     glowCtx.filter = 'none';
-    this.drawBlipHalos();
+    this.drawHalos();
 
     // 3. Fade previous frame, then add glow and beam.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -282,36 +278,18 @@ export class VectorRenderer {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /** Blip cores, on the beam canvas. */
-  private drawBlips(): void {
-    const { beamCtx } = this;
-    const rad = this.style.blipSize / 2;
-    for (let i = 0; i < this.blips.length; i++) {
-      const pts = this.blips[i];
-      if (pts.length === 0) continue;
-      const [r, g, b] = PALETTE[Math.floor(i / LEVELS)];
-      beamCtx.fillStyle = `rgba(${r},${g},${b},${((i % LEVELS) + 1) / LEVELS})`;
-      beamCtx.beginPath();
-      for (let j = 0; j < pts.length; j += 2) {
-        beamCtx.moveTo(pts[j] + rad, pts[j + 1]);
-        beamCtx.arc(pts[j], pts[j + 1], rad, 0, Math.PI * 2);
-      }
-      beamCtx.fill();
-    }
-  }
-
-  /** Blip halos, added to the blurred glow canvas (half resolution). Clears the blips. */
-  private drawBlipHalos(): void {
+  /** Add the halos to the blurred glow canvas (half resolution) and clear them. */
+  private drawHalos(): void {
     const { glowCtx, style } = this;
     const s = this.scale / 2;
     const rad = style.glowRadius * HALO_SIGMAS;
     glowCtx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < this.blips.length; i++) {
-      const pts = this.blips[i];
+    for (let i = 0; i < this.halos.length; i++) {
+      const pts = this.halos[i];
       if (pts.length === 0) continue;
       const [r, g, b] = PALETTE[Math.floor(i / LEVELS)];
-      const peak = (style.blipHalo * ((i % LEVELS) + 1)) / LEVELS;
-      // The gradient is centered on the origin, which is moved to each blip in turn.
+      const peak = (style.dotHalo * ((i % LEVELS) + 1)) / LEVELS;
+      // The gradient is centered on the origin, which is moved to each dot in turn.
       const halo = glowCtx.createRadialGradient(0, 0, 0, 0, 0, rad);
       for (let k = 0; k <= HALO_STOPS; k++) {
         const d = (k / HALO_STOPS) * HALO_SIGMAS;
